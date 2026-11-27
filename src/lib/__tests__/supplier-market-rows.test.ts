@@ -36,7 +36,7 @@ const OFFERS: Offer[] = [
   offer('nura', 'bpc-157', 4900),
   offer('nura', 'bpc-157', 5500),
   offer('nura', 'bpc-157', 9500, { vialSize: 20_000, salePrice: 9000 }),
-  // Multipacks, capsules and out-of-stock vials are never compared.
+  // Nura sells BPC-157 as single vials, so its packs, capsules and out-of-stock vials are not compared.
   offer('nura', 'bpc-157', 1000, { vialCount: 3 }),
   offer('nura', 'bpc-157', 1000, { form: 'capsule' }),
   offer('nura', 'bpc-157', 100, { inStock: false }),
@@ -91,6 +91,37 @@ describe('supplierMarketRows', () => {
       productNames: PRODUCT_NAMES,
     });
     expect(twentyOnly[0]).toMatchObject({ sizeLabel: '20mg', price: 9000, othersCount: 1, othersAveragePrice: 12000 });
+  });
+});
+
+describe('supplierMarketRows with packs only', () => {
+  const packOffers: Offer[] = [
+    // The supplier sells BPC-157 only as packs of two.
+    offer('packs', 'bpc-157', 5399, { vialSize: 5_000, vialCount: 2 }),
+    offer('packs', 'bpc-157', 10399, { vialCount: 2 }),
+    offer('packs', 'bpc-157', 100, { vialCount: 2, inStock: false }),
+    // Two others sell a single 10 mg vial, one sells a single 5 mg vial.
+    offer('other-a', 'bpc-157', 4000),
+    offer('other-b', 'bpc-157', 5000),
+    offer('other-c', 'bpc-157', 3000, { vialSize: 5_000 }),
+    // Other suppliers' packs never enter the average.
+    offer('other-c', 'bpc-157', 1, { vialCount: 2 }),
+  ];
+  const packRows = supplierMarketRows({
+    supplierSlug: 'packs',
+    marketOffers: packOffers,
+    activeSupplierSlugs: ACTIVE,
+    productNames: PRODUCT_NAMES,
+  });
+
+  it('compares the pack against that many single vials elsewhere', () => {
+    expect(packRows).toHaveLength(1);
+    expect(packRows[0]).toMatchObject({ sizeLabel: '10mg × 2', vialMcg: 10_000, price: 10399, othersCount: 2 });
+    expect(packRows[0]!.othersAveragePrice).toBeCloseTo(((4000 + 5000) / 2) * 2, 10);
+  });
+
+  it('leaves a single-vial supplier’s row unchanged by its packs', () => {
+    expect(rows[0]).toMatchObject({ sizeLabel: '10mg', price: 4900 });
   });
 });
 

@@ -13,14 +13,17 @@ import { NON_PEPTIDE_SLUGS } from '@/lib/dataset-export';
 export interface SupplierMarketRow {
   productSlug: string;
   productName: string;
-  /** "10mg". */
+  /** "10mg", or "10mg × 2" for a multipack. */
   sizeLabel: string;
   /** Micrograms in the vial, so size sorts by amount rather than by label. */
   vialMcg: number;
-  /** The supplier's cheapest in-stock vial of this size, sale price when it has one. */
+  /** The supplier's cheapest in-stock vial (or pack) of this size, sale price when it has one. */
   price: Cents;
   currency: Currency;
-  /** Mean of each other supplier's cheapest in-stock vial of the same size, cents at full precision. */
+  /**
+   * Mean of each other supplier's cheapest in-stock single vial of the same size,
+   * times the pack's vial count, cents at full precision.
+   */
   othersAveragePrice: number;
   /** Other suppliers selling this exact vial, the average's sample size. */
   othersCount: number;
@@ -31,7 +34,12 @@ export interface SupplierMarketRow {
  * different purchase and would not compare like for like.
  */
 function isSingleMgVial(offer: Offer): boolean {
-  return offer.inStock && offer.form === 'vial' && offer.vialCount === 1 && !NON_PEPTIDE_SLUGS.has(offer.productSlug);
+  return isMgVial(offer) && offer.vialCount === 1;
+}
+
+/** In-stock vials priced in mg, single or packed. */
+function isMgVial(offer: Offer): boolean {
+  return offer.inStock && offer.form === 'vial' && !NON_PEPTIDE_SLUGS.has(offer.productSlug);
 }
 
 /** Each supplier's cheapest price among the given listings. */
@@ -46,9 +54,50 @@ function cheapestPerSupplier(offers: readonly Offer[]): Map<string, Cents> {
 }
 
 /**
- * For each compound the supplier sells as a single in-stock vial, the vial
- * size the most other active suppliers also sell (the fairest comparison),
- * priced against those suppliers' vials of exactly that size. A size no other
+ * The fairest row among the supplier's vials of one compound: the size the most
+ * other suppliers also sell as a single vial, smaller vial on a tie. A pack is
+ * set against that many single vials, so its price compares like for like.
+ */
+function bestRow(
+  supplierSlug: string,
+  productName: string,
+  ownVials: readonly Offer[],
+  otherSingleVials: readonly Offer[],
+): SupplierMarketRow | null {
+  let best: SupplierMarketRow | null = null;
+  for (const variant of new Set(ownVials.map((offer) => `${offer.vialSize}|${offer.vialCount}|${offer.currency}`))) {
+    const ownOfSize = ownVials.filter((offer) => `${offer.vialSize}|${offer.vialCount}|${offer.currency}` === variant);
+    const { productSlug, vialSize, vialCount, currency } = ownOfSize[0]!;
+    const others = cheapestPerSupplier(
+      otherSingleVials.filter((offer) => offer.vialSize === vialSize && offer.currency === currency),
+    );
+    if (others.size === 0) continue;
+    const othersAverageVialPrice = [...others.values()].reduce((total, price) => total + price, 0) / others.size;
+    const candidate: SupplierMarketRow = {
+      productSlug,
+      productName,
+      sizeLabel: vialCount > 1 ? `${vialSize / 1000}mg × ${vialCount}` : `${vialSize / 1000}mg`,
+      vialMcg: vialSize,
+      price: cheapestPerSupplier(ownOfSize).get(supplierSlug)!,
+      currency,
+      othersAveragePrice: othersAverageVialPrice * vialCount,
+      othersCount: others.size,
+    };
+    const isBetter =
+      best === null ||
+      candidate.othersCount > best.othersCount ||
+      (candidate.othersCount === best.othersCount && candidate.vialMcg < best.vialMcg);
+    if (isBetter) best = candidate;
+  }
+  return best;
+}
+
+/**
+ * For each compound the supplier sells as an in-stock vial, the vial size the
+ * most other active suppliers also sell (the fairest comparison), priced against
+ * those suppliers' single vials of exactly that size. A compound the supplier
+ * sells as a single vial is compared on its single vials; one it sells only in
+ * packs is compared pack against that many single vials. A size no other
  * supplier sells is never compared against a different size; a compound with
  * no matching vial anywhere else is left out. Ordered most-wanted first.
  */
@@ -63,48 +112,25 @@ export function supplierMarketRows({
   activeSupplierSlugs: ReadonlySet<string>;
   productNames: ReadonlyMap<string, string>;
 }): SupplierMarketRow[] {
-  const comparable = marketOffers.filter(
+  const inMarket = marketOffers.filter(
     (offer) =>
-      isSingleMgVial(offer) &&
+      isMgVial(offer) &&
       productNames.has(offer.productSlug) &&
       (offer.supplierSlug === supplierSlug || activeSupplierSlugs.has(offer.supplierSlug)),
   );
-  const own = comparable.filter((offer) => offer.supplierSlug === supplierSlug);
+  const own = inMarket.filter((offer) => offer.supplierSlug === supplierSlug);
+  const otherSingleVials = inMarket.filter((offer) => offer.supplierSlug !== supplierSlug && isSingleMgVial(offer));
 
   const rows: SupplierMarketRow[] = [];
   for (const productSlug of new Set(own.map((offer) => offer.productSlug))) {
-    let best: SupplierMarketRow | null = null;
+    const productName = productNames.get(productSlug)!;
     const ownVials = own.filter((offer) => offer.productSlug === productSlug);
-    for (const variant of new Set(ownVials.map((offer) => `${offer.vialSize}|${offer.currency}`))) {
-      const ownOfSize = ownVials.filter((offer) => `${offer.vialSize}|${offer.currency}` === variant);
-      const { vialSize, currency } = ownOfSize[0]!;
-      const others = cheapestPerSupplier(
-        comparable.filter(
-          (offer) =>
-            offer.supplierSlug !== supplierSlug &&
-            offer.productSlug === productSlug &&
-            offer.vialSize === vialSize &&
-            offer.currency === currency,
-        ),
-      );
-      if (others.size === 0) continue;
-      const candidate: SupplierMarketRow = {
-        productSlug,
-        productName: productNames.get(productSlug)!,
-        sizeLabel: `${vialSize / 1000}mg`,
-        vialMcg: vialSize,
-        price: cheapestPerSupplier(ownOfSize).get(supplierSlug)!,
-        currency,
-        othersAveragePrice: [...others.values()].reduce((total, price) => total + price, 0) / others.size,
-        othersCount: others.size,
-      };
-      const isBetter =
-        best === null ||
-        candidate.othersCount > best.othersCount ||
-        (candidate.othersCount === best.othersCount && candidate.vialMcg < best.vialMcg);
-      if (isBetter) best = candidate;
-    }
-    if (best) rows.push(best);
+    const others = otherSingleVials.filter((offer) => offer.productSlug === productSlug);
+    const singles = ownVials.filter(isSingleMgVial);
+    const packs = ownVials.filter((offer) => !isSingleMgVial(offer));
+    // Packs stand in only when no single vial of this compound finds a match.
+    const row = bestRow(supplierSlug, productName, singles, others) ?? bestRow(supplierSlug, productName, packs, others);
+    if (row) rows.push(row);
   }
 
   return rows.sort(

@@ -4,9 +4,9 @@
 // convention used for other vendors' multi-vial packs.
 const { runSeed } = require('./lib/seed-vendor-offers');
 
-const COA_PAGE = 'https://zc-labs.com/coas/?ea_ref=peplookup';
+const COA_PAGE = 'https://zc-labs.com/coa/?ea_ref=products';
 const UPLOADS = 'https://zc-labs.com/wp-content/uploads/';
-const REF = '?ea_ref=peplookup';
+const REF = '?ea_ref=products';
 const product = (slug) => `https://zc-labs.com/product/${slug}/${REF}`;
 
 const listings = [
