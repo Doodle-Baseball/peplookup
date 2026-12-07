@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { supplierGoPath } from '@/lib/go-links';
-import { ExternalIcon, ShieldCheckIcon } from '@/components/icons/icons';
+import { ExternalIcon } from '@/components/icons/icons';
+import { PaymentIcon } from '@/components/ui/payment-icon';
 
 export function PaymentModalContent({
   supplierName,
@@ -19,9 +20,7 @@ export function PaymentModalContent({
             key={method}
             className="flex items-center gap-3 rounded-chip bg-surface-sunken p-4"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-chip bg-surface text-brand">
-              <ShieldCheckIcon className="h-5 w-5" />
-            </span>
+            <PaymentIcon method={method} />
             <p className="font-bold text-content">{method}</p>
           </li>
         ))}

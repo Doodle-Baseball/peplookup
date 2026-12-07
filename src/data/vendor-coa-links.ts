@@ -27,6 +27,7 @@ const DYNOTIDES_COAS = 'https://dynotides.shop/wp-content/plugins/dynotides-cata
 const LA_PEPTIDES_UPLOADS = 'https://lapeptides.net/wp-content/uploads/';
 const LA_PEPTIDES_LAB_TEST = 'https://lapeptides.net/lab-test/';
 const TRUSTED_PEPS_UPLOADS = 'https://trustedpeps.us/wp-content/uploads/';
+const TRUSTED_PEPS_REF = '?ref=peplookup';
 const AXIS_UPLOADS = 'https://axispeptidelabs.com/wp-content/uploads/';
 const RIVN_UPLOADS = 'https://rivnresearch.com/wp-content/uploads/';
 const PRISTINE_UPLOADS = 'https://pristineaminos.com/wp-content/uploads/';
@@ -514,11 +515,11 @@ const COA_LINKS: Readonly<Record<string, string>> = {
   // Trusted Peps
   // Only listings supplied with their own certificate image; everything else uses the vendor's
   // general COA page (VENDOR_COA_PAGES below).
-  'trusted-peps-2/ghk-cu/vial/50000': `${TRUSTED_PEPS_UPLOADS}2026/07/COA-GHK-Cu-50MG.png`,
-  'trusted-peps-2/tesamorelin/vial/10000': `${TRUSTED_PEPS_UPLOADS}2026/07/COA-Tesa-10MG.png`,
-  'trusted-peps-2/nad/vial/500000': `${TRUSTED_PEPS_UPLOADS}2026/07/COA-NAD-500MG.png`,
-  'trusted-peps-2/mots-c/vial/10000': `${TRUSTED_PEPS_UPLOADS}2026/07/COA-MOTS-C-10MG-3.png`,
-  'trusted-peps-2/klow-bpc-157-tb-500-kpv-ghk-cu/vial/80000': `${TRUSTED_PEPS_UPLOADS}2026/06/img_1227.jpeg`,
+  'trusted-peps-2/ghk-cu/vial/50000': `${TRUSTED_PEPS_UPLOADS}2026/07/COA-GHK-Cu-50MG.png${TRUSTED_PEPS_REF}`,
+  'trusted-peps-2/tesamorelin/vial/10000': `${TRUSTED_PEPS_UPLOADS}2026/07/COA-Tesa-10MG.png${TRUSTED_PEPS_REF}`,
+  'trusted-peps-2/nad/vial/500000': `${TRUSTED_PEPS_UPLOADS}2026/07/COA-NAD-500MG.png${TRUSTED_PEPS_REF}`,
+  'trusted-peps-2/mots-c/vial/10000': `${TRUSTED_PEPS_UPLOADS}2026/07/COA-MOTS-C-10MG-3.png${TRUSTED_PEPS_REF}`,
+  'trusted-peps-2/klow-bpc-157-tb-500-kpv-ghk-cu/vial/80000': `${TRUSTED_PEPS_UPLOADS}2026/06/img_1227.jpeg${TRUSTED_PEPS_REF}`,
 
   // Axis Peptide Labs
   // No general COA page was supplied for this vendor; only listings with their own certificate are
@@ -969,7 +970,7 @@ const VENDOR_COA_PAGES: Readonly<Record<string, string>> = {
   'bionova-peptides-2': 'https://bionovapeptides.com/lab-results/',
   'kalyx-labs-2': 'https://hlxlabs.shop/coas/',
   'hlx-labs-2': 'https://hlxlabs.shop/coas/',
-  'trusted-peps-2': 'https://trustedpeps.us/coas/',
+  'trusted-peps-2': 'https://trustedpeps.us/coas/?ref=peplookup',
   'sparta-labs-2': 'https://spartalabs.net/us/lab-results',
   'nextgen-peps-2': 'https://nextgenpeps.com/coa-library/?ref=PEPLOOKUP',
   'peptixa-labs-2': 'https://peptixalabs.com/coas-and-research/?ic=ADAMD',

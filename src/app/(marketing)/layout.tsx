@@ -2,7 +2,6 @@ import { getAllOffers, getSuppliers } from '@/lib/repository';
 import { getSeoInjections } from '@/lib/seo';
 import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
-import { ResearchNotice } from '@/components/layout/research-notice';
 import { PromoBar } from '@/components/layout/promo-bar';
 import { SeoInjector } from '@/components/layout/seo-injector';
 import { HighlightsBar } from '@/components/layout/highlights-bar';
@@ -44,7 +43,6 @@ export default async function MarketingLayout({ children }: { children: React.Re
       <main id="main" className="flex-1">
         {children}
       </main>
-      <ResearchNotice />
       <SiteFooter />
       {/* Custom head/body code from /admin/seo, per page. */}
       <SeoInjector injections={seoInjections} />

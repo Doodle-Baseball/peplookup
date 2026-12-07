@@ -7,7 +7,7 @@ export const vendorAffiliateLinks: Record<string, string> = {
   'idunpeptides.com': 'https://idunpeptides.com/?ref=adamdan6688@gmail.com',
   'synthesispeptides.co': 'https://synthesispeptides.co/?synthaff=PEPLOOKUP',
   'blueridgepeptides.com': 'https://blueridgepeptides.com/?coupon=products',
-  'trustedpeps.us': 'https://trustedpeps.us/?aff=13',
+  'trustedpeps.us': 'https://trustedpeps.us/?ref=peplookup',
   'aminoclub.com': 'https://aminoclub.com?utm_source=affiliate_marketing&code=PRODUCTS',
   'pepvidalabs.com': 'https://pepvidalabs.com/aff/27/',
   'pepvida.com': 'https://pepvida.com/?ref=peplookup',

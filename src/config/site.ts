@@ -90,14 +90,6 @@ export const footerNav: readonly { heading: string; links: readonly NavChild[] }
     ],
   },
   {
-    heading: 'Verification',
-    links: [
-      { label: 'COAs', href: '/coas' },
-      { label: 'Verified Labs', href: '/labs' },
-      { label: 'COA Reader', href: '/tools/coa-reader' },
-    ],
-  },
-  {
     heading: 'Tools',
     links: [
       { label: 'All Tools', href: '/tools' },
