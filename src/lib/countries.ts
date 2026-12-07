@@ -25,4 +25,9 @@ export const COUNTRIES: readonly string[] = [
   'South Africa',
   'Brazil',
   'Mexico',
+  // Ship-to markers the /supplier filter understands (see supplier-directory-filters).
+  // Listed here so re-saving a vendor in the admin form keeps them.
+  'European Union',
+  'Worldwide',
+  'Ships internationally',
 ];

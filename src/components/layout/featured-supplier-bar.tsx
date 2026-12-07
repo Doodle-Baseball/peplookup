@@ -1,7 +1,8 @@
 import type { Supplier } from '@/lib/schema';
 import { site } from '@/config/site';
 import { SupplierLogo } from '@/components/ui/supplier-logo';
-import { ExternalIcon, StarIcon } from '@/components/icons/icons';
+import { ExternalIcon } from '@/components/icons/icons';
+import { Star3DIcon } from '@/components/ui/star-3d-icon';
 
 /**
  * Site-wide strip above the navbar for the supplier marked Featured in the
@@ -33,7 +34,7 @@ export function FeaturedSupplierBar({ suppliers }: { suppliers: readonly Supplie
         />
         <span className="relative mx-auto flex max-w-shell flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 py-2 text-sm">
           <span className="inline-flex items-center gap-1 rounded-pill border border-accent-soft/60 bg-accent-strong/60 px-2.5 py-1 text-micro font-black uppercase tracking-wide">
-            <StarIcon className="h-3 w-3 fill-current text-accent-soft" />
+            <Star3DIcon className="h-3 w-3 text-accent-soft" />
             Featured supplier
           </span>
 

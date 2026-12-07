@@ -21,6 +21,13 @@ import {
 } from '@/components/suppliers/supplier-directory-state';
 import { PopularSupplierChips } from '@/components/suppliers/popular-supplier-chips';
 import { SupplierDirectoryResults } from '@/components/suppliers/supplier-directory-results';
+import {
+  countryOptions,
+  establishedOptions,
+  paymentCategories,
+  paymentOptions,
+  ratingOptions,
+} from '@/lib/supplier-directory-filters';
 import { PageFaqSection } from '@/components/faq/page-faq-section';
 import { SupplierEvaluationGuide } from '@/components/suppliers/supplier-evaluation-guide';
 import { PageSeo } from '@/components/seo/page-seo';
@@ -68,6 +75,17 @@ export default async function SuppliersPage({
   // reviews/coupon score only rank whatever nobody has manually placed.
   // Searching narrows this list in the browser without reordering it.
   const orderedSuppliers = orderSuppliersForDisplay(suppliers, slugsWithReviews);
+  const paymentCategoriesBySlug = new Map(
+    orderedSuppliers.map((supplier) => [supplier.slug, paymentCategories(supplier.paymentMethods)]),
+  );
+  const directoryCountryOptions = countryOptions(orderedSuppliers.map((supplier) => supplier.supplyCountries));
+  const directoryPaymentOptions = paymentOptions([...paymentCategoriesBySlug.values()]);
+  const currentYear = new Date().getFullYear();
+  const directoryEstablishedOptions = establishedOptions(
+    orderedSuppliers.map((supplier) => supplier.foundedYear),
+    currentYear,
+  );
+  const directoryRatingOptions = ratingOptions(orderedSuppliers.map((supplier) => supplier.reviewRating));
   const directoryItems = orderedSuppliers.map((supplier) => ({
     name: supplier.name,
     url: supplierPath(supplier.slug),
@@ -190,10 +208,19 @@ export default async function SuppliersPage({
       <section className="mx-auto max-w-shell px-4 pb-8">
         <SupplierDirectoryResults
           perPage={SUPPLIERS_PER_PAGE}
+          countryOptions={directoryCountryOptions}
+          paymentOptions={directoryPaymentOptions}
+          establishedOptions={directoryEstablishedOptions}
+          ratingOptions={directoryRatingOptions}
+          currentYear={currentYear}
           entries={orderedSuppliers.map((supplier) => ({
             slug: supplier.slug,
             name: supplier.name,
             card: <SupplierCard supplier={supplier} productCount={listingCountBySlug.get(supplier.slug) ?? 0} />,
+            shipsTo: supplier.supplyCountries,
+            paymentCategories: paymentCategoriesBySlug.get(supplier.slug) ?? [],
+            foundedYear: supplier.foundedYear,
+            rating: supplier.reviewRating,
           }))}
         />
       </section>

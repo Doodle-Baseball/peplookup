@@ -7,6 +7,8 @@ import { site } from '@/config/site';
 import type { Supplier } from '@/lib/schema';
 import { Badge } from '@/components/ui/badge';
 import { MetaPill } from '@/components/ui/meta-pill';
+import { SupplierCountryFlags } from '@/components/supplier-card/supplier-country-flags';
+import { Star3DIcon } from '@/components/ui/star-3d-icon';
 import { FavoriteButton } from '@/components/supplier-card/favorite-button';
 import { ShareButton } from '@/components/ui/share-button';
 import { Popover } from '@/components/ui/popover';
@@ -22,7 +24,6 @@ import {
   ChevronRightIcon,
   ExternalIcon,
   FlaskIcon,
-  StarIcon,
   TruckIcon,
   WalletIcon,
 } from '@/components/icons/icons';
@@ -111,7 +112,7 @@ export function SupplierCard({ supplier, productCount }: { supplier: Supplier; p
                 title={`Featured supplier: an editorial pick by ${site.name}. It does not change prices or price-per-mg rankings.`}
                 className="inline-flex items-center gap-1 rounded-pill border border-coupon bg-gradient-to-r from-accent to-accent-strong px-2.5 py-1 text-micro font-black uppercase tracking-wide text-surface-raised shadow-sm"
               >
-                <StarIcon className="h-3 w-3 fill-current text-coupon" />
+                <Star3DIcon className="h-3 w-3 text-coupon" />
                 Featured
               </span>
             ) : null}
@@ -141,6 +142,7 @@ export function SupplierCard({ supplier, productCount }: { supplier: Supplier; p
         <MetaPill icon={<BoxIcon className="h-3.5 w-3.5" />}>
           {productCount === 0 ? 'No products yet' : `${productCount} Products`}
         </MetaPill>
+        <SupplierCountryFlags country={supplier.country} supplyCountries={supplier.supplyCountries} />
       </div>
 
       <div className="space-y-2">

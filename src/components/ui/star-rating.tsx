@@ -1,4 +1,4 @@
-import { StarIcon } from '@/components/icons/icons';
+import { Star3DIcon } from '@/components/ui/star-3d-icon';
 import { cn } from '@/lib/cn';
 import { starFills } from '@/components/ui/star-fill';
 
@@ -28,9 +28,9 @@ export function StarRating({
     >
       {fills.map((fill, index) => (
         <span key={index} aria-hidden="true" className="relative inline-flex">
-          <StarIcon className={cn(starClassName, 'fill-current text-line')} />
+          <Star3DIcon className={cn(starClassName, 'text-line')} />
           <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-            <StarIcon className={cn(starClassName, 'fill-current text-rating')} />
+            <Star3DIcon className={cn(starClassName, 'text-rating')} />
           </span>
         </span>
       ))}
