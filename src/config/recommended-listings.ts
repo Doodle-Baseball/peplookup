@@ -8,7 +8,7 @@
  */
 
 /** Pinned on every compound page; null turns the placement off everywhere. */
-export const DEFAULT_RECOMMENDED_SUPPLIER: string | null = 'nura-peptide';
+export const DEFAULT_RECOMMENDED_SUPPLIER: string | null = 'amino-science';
 
 /** Per-compound exceptions: compound slug -> a different partner for that page. */
 export const RECOMMENDED_LISTINGS: Readonly<Record<string, string>> = {};

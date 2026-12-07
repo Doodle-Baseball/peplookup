@@ -1,5 +1,3 @@
-import { PROMOTED_SUPPLIER } from '@/config/highlights-bar';
-
 /**
  * Homepage product cards where the promoted partner is placed among the five
  * suppliers shown, whatever its price. Its row is always labelled "Featured"
@@ -7,7 +5,9 @@ import { PROMOTED_SUPPLIER } from '@/config/highlights-bar';
  * price" highlight. Edit the product slugs here; remove them all to stop.
  */
 export const FEATURED_CARD_PLACEMENT = {
-  supplierSlug: PROMOTED_SUPPLIER?.slug ?? null,
+  // Kept on Nura Peptide when the promoted supplier moved to Amino Science:
+  // only the bar, spotlight, popup and coupon boxes were asked to change.
+  supplierSlug: 'nura-peptide',
   productSlugs: new Set(['tirzepatide', 'ipamorelin', 'mots-c', 'nad', 'pt-141']),
 };
 
