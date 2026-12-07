@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { footerNav, site, whatsappUrl } from '@/config/site';
 import { LogoMark } from '@/components/layout/logo-mark';
+import { ResearchNotice } from '@/components/layout/research-notice';
 
 export function SiteFooter() {
   const year = new Date().getUTCFullYear();
@@ -77,6 +78,8 @@ export function SiteFooter() {
             </nav>
           ))}
         </div>
+
+        <ResearchNotice />
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-6 font-mono text-[11px] font-bold uppercase tracking-[0.15em] text-faint">
           <span>

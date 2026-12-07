@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
-import { ResearchNotice } from '@/components/layout/research-notice';
 import { NotFoundContent } from '@/components/layout/not-found-content';
 import { site } from '@/config/site';
 
@@ -25,7 +24,6 @@ export default function NotFound() {
       <main id="main" className="flex-1">
         <NotFoundContent />
       </main>
-      <ResearchNotice />
       <SiteFooter />
     </>
   );
