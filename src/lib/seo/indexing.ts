@@ -58,11 +58,15 @@ export type PageQualityFacts =
 const PRIVATE_PATHS: ReadonlySet<string> = new Set(['/thanks', '/extension/welcome', '/extension/uninstalled', '/load']);
 
 /**
- * On 2026-11-18 the site owner chose to keep only the home page in search:
- * every other page is noindex, whatever its quality or admin switch says.
- * Add a path here to let it be indexed again (by the usual rules).
+ * The site owner chose to keep only the home page and explicitly listed
+ * supplier pages in search. Listed pages still follow their usual rules.
  */
-const INDEXABLE_PATHS: ReadonlySet<string> = new Set(['/']);
+const INDEXABLE_PATHS: ReadonlySet<string> = new Set([
+  '/',
+  '/supplier/eon-peptides',
+  '/supplier/disguised-alpha',
+  '/supplier/amino-science',
+]);
 
 /** Takes every page outside {@link INDEXABLE_PATHS} out of search; the listed pages keep their own decision. */
 export function applyIndexablePaths(path: string, decision: IndexDecision): IndexDecision {
@@ -70,7 +74,7 @@ export function applyIndexablePaths(path: string, decision: IndexDecision): Inde
   return {
     ...decision,
     indexable: false,
-    reasons: [...decision.reasons, 'only the home page is indexed (site setting)'],
+    reasons: [...decision.reasons, 'page is not in the site index allowlist'],
   };
 }
 

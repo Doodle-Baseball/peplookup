@@ -133,21 +133,31 @@ describe('isProductionDeployment', () => {
   });
 });
 
-describe('applyIndexablePaths (only the home page is indexed)', () => {
+describe('applyIndexablePaths', () => {
   const indexable = staticPageDecision('/', LIVE);
 
   it('keeps the home page indexable', () => {
     expect(applyIndexablePaths('/', indexable).indexable).toBe(true);
   });
 
+  it.each(['/supplier/eon-peptides', '/supplier/disguised-alpha', '/supplier/amino-science'])(
+    'allows %s through the site index policy',
+    (path) => {
+      expect(applyIndexablePaths(path, indexable).indexable).toBe(true);
+    },
+  );
+
   it('keeps the home page noindex when its own rules say so', () => {
     const preview = staticPageDecision('/', { ...LIVE, isProduction: false });
     expect(applyIndexablePaths('/', preview).indexable).toBe(false);
   });
 
-  it.each(['/supplier/purgo-labs', '/product/bpc-157', '/guide/storage', '/about'])('makes %s noindex, with the reason', (path) => {
-    const decision = applyIndexablePaths(path, indexable);
-    expect(decision.indexable).toBe(false);
-    expect(decision.reasons).toContain('only the home page is indexed (site setting)');
-  });
+  it.each(['/supplier/purgo-labs', '/product/bpc-157', '/guide/storage', '/about'])(
+    'keeps %s outside the site index allowlist',
+    (path) => {
+      const decision = applyIndexablePaths(path, indexable);
+      expect(decision.indexable).toBe(false);
+      expect(decision.reasons).toContain('page is not in the site index allowlist');
+    },
+  );
 });
