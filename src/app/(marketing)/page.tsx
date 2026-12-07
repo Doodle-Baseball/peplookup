@@ -62,10 +62,9 @@ export default async function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden">
-        {/* pt-11 (44px) on mobile: 20px less than the pt-16 it replaces. */}
-        <div className="mx-auto max-w-shell px-4 pb-10 pt-11 text-center sm:pt-20">
+        <div className="mx-auto max-w-shell px-4 pb-10 pt-1 text-center sm:pt-10">
           <PageSeo seo={PAGE} />
-          <span className="animate-fade-up inline-flex items-center gap-2 rounded-pill border border-line bg-surface-raised px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-content shadow-card">
+          <span className="animate-fade-up mt-5 inline-flex items-center gap-2 rounded-pill border border-line bg-surface-raised px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-content shadow-card">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
             Live peptide price tracking
           </span>
