@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState, type FormEvent } from 'react';
+import { Suspense, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { EyeIcon, EyeOffIcon } from '@/components/icons/icons';
 
@@ -110,10 +110,19 @@ function LoginForm() {
   );
 }
 
+function subscribeToNothing() {
+  return () => {};
+}
+
 export default function AdminLoginPage() {
-  return (
-    <Suspense fallback={null}>
-      <LoginForm />
-    </Suspense>
+  // Password managers (LastPass, 1Password…) inject icon nodes into login
+  // fields before hydration, which React reports as a mismatch. Rendering the
+  // form client-only leaves nothing to hydrate; this page is noindex anyway.
+  const isClient = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
   );
+
+  return <Suspense fallback={null}>{isClient ? <LoginForm /> : null}</Suspense>;
 }

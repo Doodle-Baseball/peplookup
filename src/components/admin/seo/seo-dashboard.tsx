@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useOptimistic, useState, useTransition } from 'react';
 import type { SeoEntry, SeoPageKind } from '@/lib/admin/seo';
+import { setPageIndexChoiceAction } from '@/app/admin/(dashboard)/seo/actions';
 import { effectiveSeo, type EffectiveSeo } from '@/lib/seo-status';
 import { SeoEditDialog } from '@/components/admin/seo/seo-edit-dialog';
 import { cn } from '@/lib/cn';
@@ -197,7 +198,7 @@ function SeoCard({ row, onEdit, disabled }: { row: Row; onEdit: () => void; disa
             <ExternalIcon className="h-3 w-3 shrink-0" />
           </a>
         </div>
-        <RobotsBadge indexable={entry.indexing.indexable} />
+        <RobotsToggle entry={entry} disabled={disabled} />
       </div>
 
       <dl className="mt-3 space-y-2 text-sm">
@@ -243,17 +244,47 @@ function SeoCard({ row, onEdit, disabled }: { row: Row; onEdit: () => void; disa
   );
 }
 
-/** The robots tag the live page carries: "Index" or "Noindex". */
-function RobotsBadge({ indexable }: { indexable: boolean }) {
+/**
+ * The robots tag the live page carries: "Index" or "Noindex". Clicking it
+ * switches the page to the other one and saves straight away.
+ */
+function RobotsToggle({ entry, disabled }: { entry: SeoEntry; disabled: boolean }) {
+  const [isSaving, startSaving] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const indexable = entry.indexing.indexable;
+  const [optimisticIndexable, setOptimisticIndexable] = useOptimistic(indexable);
+  const blockedReasons = !indexable && entry.override?.indexChoice === true ? entry.indexing.reasons : [];
+
+  function toggle() {
+    setError(null);
+    startSaving(async () => {
+      setOptimisticIndexable(!indexable);
+      const result = await setPageIndexChoiceAction(entry.path, !indexable);
+      if (result.error) setError(result.error);
+    });
+  }
+
   return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-pill border px-2.5 py-1 text-micro font-bold uppercase',
-        indexable ? 'border-ok/30 bg-ok/10 text-ok' : 'border-line bg-surface-sunken text-muted',
-      )}
-    >
-      <span aria-hidden="true" className={cn('h-1.5 w-1.5 rounded-full', indexable ? 'bg-ok' : 'bg-faint')} />
-      {indexable ? 'Index' : 'Noindex'}
-    </span>
+    <div className="flex shrink-0 flex-col items-end gap-1">
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={disabled || isSaving}
+        aria-label={`${optimisticIndexable ? 'Index' : 'Noindex'}: switch ${entry.name} to ${optimisticIndexable ? 'Noindex' : 'Index'}`}
+        title={blockedReasons.length > 0 ? `Still noindex: ${blockedReasons.join('; ')}` : `Click to switch to ${optimisticIndexable ? 'Noindex' : 'Index'}`}
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-micro font-bold uppercase transition-colors duration-150 hover:border-brand disabled:opacity-60',
+          optimisticIndexable ? 'border-ok/30 bg-ok/10 text-ok' : 'border-line bg-surface-sunken text-muted',
+        )}
+      >
+        <span aria-hidden="true" className={cn('h-1.5 w-1.5 rounded-full', optimisticIndexable ? 'bg-ok' : 'bg-faint')} />
+        {optimisticIndexable ? 'Index' : 'Noindex'}
+      </button>
+      {error ? (
+        <p role="alert" className="max-w-xs text-right text-xs font-semibold text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }

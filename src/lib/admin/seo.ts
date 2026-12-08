@@ -127,6 +127,21 @@ export interface SeoPageInput {
   bodyHtml: string | null;
   /** The "Ready to index" tick (0031). */
   readyToIndex: boolean;
+  /** The Index / Noindex button (0036); null leaves the page on the site default. */
+  indexChoice: boolean | null;
+}
+
+const INDEX_CHOICE_MIGRATION = 'supabase/migrations/0036_seo_index_choice.sql';
+
+function isMissingIndexChoice(error: { message?: string }): boolean {
+  return /index_choice/i.test(error.message ?? '');
+}
+
+function toIndexChoiceError(error: { message: string; code?: string }): AdminDbError {
+  if (!isMissingIndexChoice(error)) return toSeoError(error);
+  return new AdminDbError(
+    `The Index / Noindex button needs one database change first. Run ${INDEX_CHOICE_MIGRATION} in the Supabase SQL editor, then try again.`,
+  );
 }
 
 function requireClient() {
@@ -477,6 +492,27 @@ export async function setPageTaskStatus(path: string, taskStatus: SeoTaskStatus 
   if (error) throw toSeoError(error);
 }
 
+/**
+ * The Index / Noindex button on a /admin/seo card. Only touches the two
+ * robots columns, so the page's other overrides stay as they are; a page with
+ * no row yet gets a bare one (everything else on its defaults).
+ */
+export async function setPageIndexChoice(path: string, indexable: boolean): Promise<void> {
+  const client = requireClient();
+  const { data: existing, error: readError } = await client
+    .from('seo_pages')
+    .select('path')
+    .eq('path', path)
+    .maybeSingle();
+  if (readError) throw toSeoError(readError);
+
+  const values = { index_choice: indexable, robots_index: indexable };
+  const { error } = existing
+    ? await client.from('seo_pages').update(values).eq('path', path)
+    : await client.from('seo_pages').insert({ path, ...values });
+  if (error) throw toIndexChoiceError(error);
+}
+
 export async function saveSeoPage(path: string, input: SeoPageInput): Promise<void> {
   const client = requireClient();
   const row = {
@@ -491,6 +527,8 @@ export async function saveSeoPage(path: string, input: SeoPageInput): Promise<vo
     robots_follow: input.robotsFollow,
     head_html: input.headHtml,
     body_html: input.bodyHtml,
+    // Written only once a choice exists, so pages saved before 0036 runs still save.
+    ...(input.indexChoice === null ? {} : { index_choice: input.indexChoice }),
   };
 
   // The tick's date only moves when it goes from unticked to ticked, so the
@@ -506,7 +544,7 @@ export async function saveSeoPage(path: string, input: SeoPageInput): Promise<vo
   if (missing0031) {
     // Before 0031 there is no tick to store; the rest of the page still saves.
     const { error } = await client.from('seo_pages').upsert(row, { onConflict: 'path' });
-    if (error) throw toSeoError(error);
+    if (error) throw toIndexChoiceError(error);
     return;
   }
 
@@ -520,7 +558,7 @@ export async function saveSeoPage(path: string, input: SeoPageInput): Promise<vo
     },
     { onConflict: 'path' },
   );
-  if (error) throw toSeoError(error);
+  if (error) throw toIndexChoiceError(error);
 }
 
 /** Drops a page's overrides so it goes back to its built-in defaults. */

@@ -50,11 +50,12 @@ export async function HospiraPromoSection() {
               Bac water for peptides
             </p>
             <h2 id="hospira-promo-heading" className="mt-4 text-3xl font-black leading-tight text-white sm:text-4xl">
-              Your peptides deserve <span className="text-accent-soft">genuine Hospira</span> bac water.
+              <span className="text-accent-soft">Genuine Hospira</span> bac water, in its original sealed vial.
             </h2>
             <p className="mt-4 max-w-2xl text-base leading-7 text-white/70">
-              Hospira Bacteriostatic Water for Injection, USP: sterile, non-pyrogenic and preserved with 0.9% benzyl
-              alcohol, in sealed 30 mL Hospira vials rather than repackaged generic stock.
+              Hospira Bacteriostatic Water for Injection, USP is sterile, non-pyrogenic water preserved with 0.9% benzyl
+              alcohol, the preservative that makes each 30 mL vial multi-dose. You get Hospira&apos;s own sealed vials,
+              not generic water repackaged under another label.
             </p>
 
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">

@@ -9,6 +9,7 @@ import {
   renamePageSlug,
   resetSeoPage,
   saveSeoPage,
+  setPageIndexChoice,
   setPageTaskStatus,
   type SeoPageInput,
 } from '@/lib/admin/seo';
@@ -83,6 +84,7 @@ const seoFormSchema = z.object({
   robotsIndex: z.boolean(),
   robotsFollow: z.boolean(),
   readyToIndex: z.boolean(),
+  indexChoice: z.enum(['', 'index', 'noindex']).transform((value) => (value === '' ? null : value === 'index')),
   headHtml: customHtml('Custom head code'),
   bodyHtml: customHtml('Custom HTML'),
 });
@@ -205,6 +207,7 @@ function isDefaultInput(input: SeoPageInput): boolean {
     input.robotsIndex &&
     input.robotsFollow &&
     !input.readyToIndex &&
+    input.indexChoice === null &&
     !input.headHtml &&
     !input.bodyHtml
   );
@@ -229,6 +232,7 @@ export async function saveSeoPageAction(_prevState: SeoSaveState, formData: Form
     robotsIndex: formData.get('robotsIndex') === 'on',
     robotsFollow: formData.get('robotsFollow') === 'on',
     readyToIndex: formData.get('readyToIndex') === 'on',
+    indexChoice: text(formData, 'indexChoice'),
     headHtml: text(formData, 'headHtml'),
     bodyHtml: text(formData, 'bodyHtml'),
   });
@@ -269,6 +273,7 @@ export async function saveSeoPageAction(_prevState: SeoSaveState, formData: Form
     robotsIndex: form.robotsIndex,
     robotsFollow: form.robotsFollow,
     readyToIndex: form.readyToIndex,
+    indexChoice: form.indexChoice,
     headHtml: form.headHtml,
     bodyHtml: form.bodyHtml,
   };
@@ -365,6 +370,21 @@ export async function setPageTaskStatusAction(
     await setPageTaskStatus(path, taskStatus);
   } catch (error) {
     return { error: messageOf(error, 'Failed to update this page’s status.') };
+  }
+  revalidateSite();
+  return { error: null };
+}
+
+const pathSchema = z.string().regex(/^\/[a-z0-9/_-]*$/, 'Unknown page.');
+
+/** The Index / Noindex button on a /admin/seo card: saved straight away, on its own. */
+export async function setPageIndexChoiceAction(path: string, indexable: boolean): Promise<{ error: string | null }> {
+  const parsedPath = pathSchema.safeParse(path);
+  if (!parsedPath.success || typeof indexable !== 'boolean') return { error: 'Unknown page.' };
+  try {
+    await setPageIndexChoice(parsedPath.data, indexable);
+  } catch (error) {
+    return { error: messageOf(error, 'Failed to change this page’s indexing.') };
   }
   revalidateSite();
   return { error: null };

@@ -58,11 +58,16 @@ export type PageQualityFacts =
 const PRIVATE_PATHS: ReadonlySet<string> = new Set(['/thanks', '/extension/welcome', '/extension/uninstalled', '/load']);
 
 /**
- * On 2026-11-18 the site owner chose to keep only the home page in search:
- * every other page is noindex, whatever its quality or admin switch says.
- * Add a path here to let it be indexed again (by the usual rules).
+ * The site owner chose to keep only the home page and a few hand-picked
+ * supplier pages in search. Every other page is noindex, whatever its quality
+ * or admin switch says.
  */
-const INDEXABLE_PATHS: ReadonlySet<string> = new Set(['/']);
+const INDEXABLE_PATHS: ReadonlySet<string> = new Set([
+  '/',
+  '/supplier/amino-science',
+  '/supplier/eon-peptides',
+  '/supplier/disguised-alpha',
+]);
 
 /** Takes every page outside {@link INDEXABLE_PATHS} out of search; the listed pages keep their own decision. */
 export function applyIndexablePaths(path: string, decision: IndexDecision): IndexDecision {
@@ -70,8 +75,20 @@ export function applyIndexablePaths(path: string, decision: IndexDecision): Inde
   return {
     ...decision,
     indexable: false,
-    reasons: [...decision.reasons, 'only the home page is indexed (site setting)'],
+    reasons: [...decision.reasons, 'only selected pages are indexed (site setting)'],
   };
+}
+
+/**
+ * The Index / Noindex button in /admin/seo. A page nobody has clicked (null)
+ * follows {@link INDEXABLE_PATHS}; a clicked page follows the click instead,
+ * though the other rules (preview deployment, guide drafts…) still apply.
+ */
+export function applyIndexChoice(path: string, decision: IndexDecision, indexChoice: boolean | null): IndexDecision {
+  if (indexChoice === null) return applyIndexablePaths(path, decision);
+  if (indexChoice) return decision;
+  if (!decision.indexable) return decision;
+  return { ...decision, indexable: false, reasons: [...decision.reasons, 'set to Noindex in /admin/seo'] };
 }
 
 export interface IndexContext {
