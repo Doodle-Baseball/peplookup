@@ -75,6 +75,10 @@ export function SeoEditDialog({ entry, onClose }: { entry: SeoEntry; onClose: ()
   const [metaTitle, setMetaTitle] = useState(override?.metaTitle ?? '');
   const [metaDescription, setMetaDescription] = useState(override?.metaDescription ?? '');
   const [slug, setSlug] = useState(entry.slug ?? '');
+  const [indexChoice, setIndexChoice] = useState<'' | 'index' | 'noindex'>(
+    override?.indexChoice === true ? 'index' : override?.indexChoice === false ? 'noindex' : '',
+  );
+  const isIndexShown = indexChoice === '' ? entry.indexing.indexable : indexChoice === 'index';
 
   const renamableKind: RenamableKind | null =
     entry.slug !== null && (entry.kind === 'compound' || entry.kind === 'supplier' || entry.kind === 'guide')
@@ -279,23 +283,27 @@ export function SeoEditDialog({ entry, onClose }: { entry: SeoEntry; onClose: ()
 
             <Section title="Indexing & sharing">
               <div className="flex flex-wrap gap-3">
-                <label className="flex cursor-pointer items-center gap-2 rounded-chip border border-line bg-surface px-3 py-2 text-sm text-content has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
-                  <input type="checkbox" name="robotsIndex" defaultChecked={override?.robotsIndex ?? true} />
-                  Allow search engines to index this page
-                </label>
-                {entry.kind !== 'static' && entry.kind !== 'compound' ? (
-                  <label className="flex cursor-pointer items-center gap-2 rounded-chip border border-line bg-surface px-3 py-2 text-sm text-content has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
-                    <input type="checkbox" name="readyToIndex" defaultChecked={override?.readyToIndex ?? false} />
-                    Ready to index
-                  </label>
-                ) : (
-                  // Static and compound pages don't wait for the tick, so it is kept as it is.
-                  <input type="hidden" name="readyToIndex" value={override?.readyToIndex ? 'on' : ''} />
-                )}
-                <label className="flex cursor-pointer items-center gap-2 rounded-chip border border-line bg-surface px-3 py-2 text-sm text-content has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
-                  <input type="checkbox" name="robotsFollow" defaultChecked={override?.robotsFollow ?? true} />
-                  Follow links on this page
-                </label>
+                {/* The Index / Noindex button replaced these settings' checkboxes; they keep their saved values. */}
+                <input type="hidden" name="indexChoice" value={indexChoice} />
+                <input
+                  type="hidden"
+                  name="robotsIndex"
+                  value={(indexChoice === '' ? (override?.robotsIndex ?? true) : indexChoice === 'index') ? 'on' : ''}
+                />
+                <input type="hidden" name="readyToIndex" value={override?.readyToIndex ? 'on' : ''} />
+                <input type="hidden" name="robotsFollow" value={(override?.robotsFollow ?? true) ? 'on' : ''} />
+                <button
+                  type="button"
+                  onClick={() => setIndexChoice(isIndexShown ? 'noindex' : 'index')}
+                  aria-label={`${isIndexShown ? 'Index' : 'Noindex'}: switch this page to ${isIndexShown ? 'Noindex' : 'Index'}`}
+                  className={cn(
+                    'inline-flex items-center gap-2 rounded-chip border px-3 py-2 text-sm font-bold uppercase transition-colors duration-150 hover:border-brand',
+                    isIndexShown ? 'border-ok/30 bg-ok/10 text-ok' : 'border-line bg-surface-sunken text-muted',
+                  )}
+                >
+                  <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', isIndexShown ? 'bg-ok' : 'bg-faint')} />
+                  {isIndexShown ? 'Index' : 'Noindex'}
+                </button>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>

@@ -12,7 +12,7 @@ import { followRedirects, rowToSeoRedirect, type SeoRedirect, type SeoRedirectRo
 import { getInactiveReviewFacts, getPageQualityIndex, getSupplierTextContext } from '@/lib/seo/page-quality';
 import { QUALITY_RULES_ENFORCED } from '@/config/seo-quality';
 import {
-  applyIndexablePaths,
+  applyIndexChoice,
   indexDecision,
   isProductionDeployment,
   pageTypeForPath,
@@ -55,6 +55,8 @@ export interface SeoOverride {
   readyToIndex: boolean;
   /** When "Ready to index" was last ticked, for the "made indexable in the last 7 days" counter. */
   readyToIndexAt: string | null;
+  /** The Index / Noindex button (0036): true or false once clicked, null while the page follows the site default. */
+  indexChoice: boolean | null;
   updatedAt: string;
 }
 
@@ -75,6 +77,8 @@ export interface SeoPageRow {
   /** Added by 0031_seo_quality.sql; undefined until that migration runs. */
   ready_to_index?: boolean;
   ready_to_index_at?: string | null;
+  /** Added by 0036_seo_index_choice.sql; undefined until that migration runs. */
+  index_choice?: boolean | null;
   updated_at: string;
 }
 
@@ -101,6 +105,7 @@ export function rowToSeoOverride(row: SeoPageRow): SeoOverride {
     // Before 0031 there is no tick; every saved page was live then, so it counts as ready.
     readyToIndex: row.ready_to_index ?? true,
     readyToIndexAt: row.ready_to_index_at ?? null,
+    indexChoice: row.index_choice ?? null,
     updatedAt: row.updated_at,
   };
 }
@@ -280,7 +285,7 @@ function decide(
   override: SeoOverride | null,
   isProduction = isProductionDeployment(),
 ): IndexDecision {
-  return applyIndexablePaths(path, decideByRules(path, facts, override, isProduction));
+  return applyIndexChoice(path, decideByRules(path, facts, override, isProduction), override?.indexChoice ?? null);
 }
 
 function decideByRules(
