@@ -9,12 +9,19 @@ import { buildSupplierSpotlight } from '@/lib/supplier-spotlight';
 
 /**
  * The blocks that used to sit on every public page, now rendered only by the
- * pages that own them (B5): the directory and the community promo on / and
- * /supplier, the featured partner and the spotlight popup on / alone.
+ * pages that own them (B5): the directory on / and /supplier, the community
+ * promo on /supplier alone (the site owner took it off the home page), the
+ * featured partner and the spotlight popup on / alone.
  * Rendered by the page rather than switched by path in the layout, so other
  * pages don't carry them in their HTML or their RSC payload either.
  */
-export async function SitewideBlocks({ featuredPartner }: { featuredPartner: boolean }) {
+export async function SitewideBlocks({
+  featuredPartner,
+  communityPromo,
+}: {
+  featuredPartner: boolean;
+  communityPromo: boolean;
+}) {
   const [suppliers, offers] = await Promise.all([getSuppliers(), getAllOffers()]);
   // The spotlight shows the promoted partner whenever one is listed, so it
   // matches the top bar; without a promotion it falls back to the first
@@ -28,7 +35,7 @@ export async function SitewideBlocks({ featuredPartner }: { featuredPartner: boo
     <>
       {featuredPartner && promotedSupplier ? <FeaturedPartnerSection promo={promotedSupplier} /> : null}
       <AllVendors suppliers={suppliers} />
-      <Newsletter />
+      {communityPromo ? <Newsletter /> : null}
       {featuredPartner && featuredSupplier ? <SupplierSpotlight supplier={buildSupplierSpotlight(featuredSupplier)} /> : null}
     </>
   );

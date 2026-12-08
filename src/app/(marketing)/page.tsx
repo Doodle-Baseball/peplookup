@@ -11,6 +11,7 @@ import { PageFaqSection } from '@/components/faq/page-faq-section';
 import { PricingComparisonExplainer } from '@/components/home/pricing-comparison-explainer';
 import { HospiraPromoSection } from '@/components/home/hospira-promo-section';
 import { catalogueStats } from '@/lib/catalogue-stats';
+import { priceSpreadsByProduct } from '@/lib/price-spread';
 import { AccentedHeading } from '@/components/ui/accented-heading';
 import { PageSeo } from '@/components/seo/page-seo';
 import { SitewideBlocks } from '@/components/layout/sitewide-blocks';
@@ -79,8 +80,8 @@ export default async function HomePage() {
             )}
           </h1>
           <p className="animate-fade-up animate-delay-200 mx-auto mt-5 max-w-2xl text-base leading-7 text-muted sm:text-lg">
-            Compare peptide prices across {suppliers.length.toLocaleString('en-US')} research suppliers with a free peptide price tool, normalised
-            to cost per mg.
+            Peptide price comparison across {suppliers.length.toLocaleString('en-US')} research suppliers. See the real cost per mg, check lab
+            reports (COAs) and find coupon codes before you buy.
           </p>
 
           {featured.length > 0 ? (
@@ -136,14 +137,18 @@ export default async function HomePage() {
       <HospiraPromoSection />
 
       <div className="mx-auto max-w-shell px-4 pb-6 sm:pb-8">
-        <PricingComparisonExplainer stats={catalogueStats(suppliers, allOffers)} products={products} />
+        <PricingComparisonExplainer
+          stats={catalogueStats(suppliers, allOffers)}
+          products={products}
+          priceSpreads={priceSpreadsByProduct(allOffers, suppliers)}
+        />
       </div>
 
       <section className="mx-auto max-w-shell px-4 pb-12">
         <PageFaqSection path="/" />
       </section>
 
-      <SitewideBlocks featuredPartner={true} />
+      <SitewideBlocks featuredPartner={true} communityPromo={false} />
     </>
   );
 }

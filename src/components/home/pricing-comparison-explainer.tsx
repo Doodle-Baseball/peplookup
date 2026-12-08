@@ -1,21 +1,34 @@
 import Link from 'next/link';
 import { ArrowRightIcon } from '@/components/icons/icons';
 import { moreThanFloor, type CatalogueStats } from '@/lib/catalogue-stats';
+import type { PriceSpread } from '@/lib/price-spread';
 import { cn } from '@/lib/cn';
 
 /** Same panel as the FAQ section it sits above. */
 const PANEL_CLASS = 'rounded-panel border border-line bg-surface-raised shadow-card';
 
 /** Internal links, anchor text kept to the "[Compound] Price Comparison" pattern this section targets. */
-const POPULAR_COMPARISONS: readonly { slug: string; note: string }[] = [
-  { slug: 'bpc-157', note: 'per-mg prices across suppliers' },
-  { slug: 'retatrutide', note: 'popular research compound' },
-  { slug: 'tirzepatide', note: 'GLP-1 research pricing' },
-  { slug: 'tb-500', note: 'per-mg prices across suppliers' },
-  { slug: 'semaglutide', note: 'GLP-1 research pricing' },
-];
+const POPULAR_COMPARISONS: readonly string[] = ['bpc-157', 'tb-500', 'retatrutide', 'tirzepatide', 'semaglutide'];
+
+/** The two compounds the "gap between suppliers" paragraph quotes. */
+const DECILE_EXAMPLE_SLUG = 'bpc-157';
+const RANGE_EXAMPLE_SLUG = 'tirzepatide';
+
+/** Below this many suppliers "the cheapest 10%" is a single vendor, not a spread worth quoting. */
+const MIN_SUPPLIERS_FOR_SPREAD = 10;
 
 const number = new Intl.NumberFormat('en-US');
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Rounded only here, for display; the spread is computed at full precision. */
+function dollarsPerMg(centsPerMg: number): string {
+  return usd.format(centsPerMg / 100);
+}
+
+function quotableSpread(spreads: ReadonlyMap<string, PriceSpread>, slug: string): PriceSpread | null {
+  const spread = spreads.get(slug);
+  return spread && spread.supplierCount >= MIN_SUPPLIERS_FOR_SPREAD ? spread : null;
+}
 
 function listingsPhrase(listingCount: number): string {
   const floor = moreThanFloor(listingCount);
@@ -27,23 +40,33 @@ function listingsPhrase(listingCount: number): string {
 /**
  * "Peptide Price Comparison, Explained": supporting copy between the
  * homepage compound grid and the FAQs. A Server Component so the text is in
- * the initial HTML. Counts come from the live catalogue, never hardcoded.
+ * the initial HTML. Counts and prices come from the live catalogue, never
+ * hardcoded; a sentence whose figures aren't available is left out.
  */
 export function PricingComparisonExplainer({
   stats,
   products,
+  priceSpreads,
   className,
 }: {
   stats: CatalogueStats;
   /** The catalogue, used to link only compounds that actually have a page. */
   products: readonly { slug: string; name: string }[];
+  /** Per-compound cost per mg across suppliers, from priceSpreadsByProduct. */
+  priceSpreads: ReadonlyMap<string, PriceSpread>;
   className?: string;
 }) {
   const nameBySlug = new Map(products.map((product) => [product.slug, product.name]));
-  const popular = POPULAR_COMPARISONS.flatMap(({ slug, note }) => {
+  const popular = POPULAR_COMPARISONS.flatMap((slug) => {
     const name = nameBySlug.get(slug);
-    return name ? [{ slug, name, note }] : [];
+    return name ? [{ slug, name, spread: priceSpreads.get(slug) ?? null }] : [];
   });
+  const decileName = nameBySlug.get(DECILE_EXAMPLE_SLUG);
+  const decileSpread = quotableSpread(priceSpreads, DECILE_EXAMPLE_SLUG);
+  const rangeName = nameBySlug.get(RANGE_EXAMPLE_SLUG);
+  const rangeSpread = quotableSpread(priceSpreads, RANGE_EXAMPLE_SLUG);
+  const hasDecileExample = decileName !== undefined && decileSpread !== null;
+  const hasRangeExample = rangeName !== undefined && rangeSpread !== null;
 
   return (
     <section
@@ -64,26 +87,41 @@ export function PricingComparisonExplainer({
 
         <div className="space-y-4 text-sm leading-7 text-muted sm:text-base lg:col-span-2">
           <p>
-            A good peptide price comparison does more than list prices side by side. It makes them
-            comparable. Vial sizes, forms and packaging vary between suppliers, so PepLookup converts every
-            price to cost per milligram before it appears in a comparison. That is what separates a real price
-            comparison from a simple price list.
+            A peptide price comparison is only useful if the prices are comparable. Suppliers sell different
+            vial sizes, pack sizes and forms, so PepLookup converts every listing to cost per milligram before
+            comparing it. That turns a list of prices into a real comparison.
           </p>
           <p>
-            PepLookup currently compares{' '}
+            PepLookup tracks{' '}
             <strong className="font-bold text-content">{number.format(stats.supplierCount)} research suppliers</strong>,{' '}
             <strong className="font-bold text-content">{listingsPhrase(stats.listingCount)}</strong> and{' '}
-            <strong className="font-bold text-content">
-              {number.format(stats.compoundCount)} research compounds
-            </strong>
-            . Every comparison shows when a price was last observed, whether the supplier publishes a certificate
-            of analysis, and any active discount code, so you have what you need to compare peptide prices
-            before ordering.
+            <strong className="font-bold text-content">{number.format(stats.compoundCount)} compounds</strong>. Each
+            comparison shows when the price was last checked, whether the supplier publishes a lab report (COA),
+            and any active coupon code.
           </p>
           <p>
-            When you compare peptide prices on a listing page, sort by cost per mg first. A lower sticker price
-            on a smaller vial can cost more per milligram than a higher-priced larger one. You can also check a
-            single price with our{' '}
+            {hasDecileExample || hasRangeExample ? (
+              <>
+                The gap between suppliers is bigger than most buyers expect.
+                {hasDecileExample ? (
+                  <>
+                    {' '}
+                    For {decileName}, the cheapest 10% of suppliers charge about{' '}
+                    {dollarsPerMg(decileSpread.lowDecilePerMg)} per mg, while the most expensive 10% charge{' '}
+                    {dollarsPerMg(decileSpread.highDecilePerMg)} or more.
+                  </>
+                ) : null}
+                {hasRangeExample ? (
+                  <>
+                    {' '}
+                    For {rangeName}, the range runs from about {dollarsPerMg(rangeSpread.lowDecilePerMg)} to{' '}
+                    {dollarsPerMg(rangeSpread.highDecilePerMg)} per mg.
+                  </>
+                ) : null}{' '}
+              </>
+            ) : null}
+            To compare peptide prices, sort by cost per mg, not the listed price. A cheaper small vial often
+            costs more per milligram than a larger one. To check a single listing, use the{' '}
             <Link href="/price-checker" className="font-bold text-brand hover:underline">
               peptide price checker
             </Link>{' '}
@@ -92,9 +130,6 @@ export function PricingComparisonExplainer({
               price per mg calculator
             </Link>
             .
-          </p>
-          <p className="font-semibold text-content">
-            See the price comparison pages below for BPC-157, Retatrutide, Tirzepatide and more.
           </p>
         </div>
       </div>
@@ -105,7 +140,7 @@ export function PricingComparisonExplainer({
             Popular Peptide Price <span className="text-accent">Comparisons</span>
           </h3>
           <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {popular.map(({ slug, name, note }) => (
+            {popular.map(({ slug, name, spread }) => (
               <li
                 key={slug}
                 // The link's ::after stretches over the card, so the whole card is
@@ -119,7 +154,11 @@ export function PricingComparisonExplainer({
                   >
                     {name} Price Comparison
                   </Link>
-                  <span className="mt-0.5 block text-sm text-muted">{note}</span>
+                  <span className="mt-0.5 block text-sm text-muted">
+                    {spread
+                      ? `${number.format(spread.supplierCount)} supplier${spread.supplierCount === 1 ? '' : 's'}, typical price ${dollarsPerMg(spread.medianPerMg)} per mg`
+                      : 'per-mg prices across suppliers'}
+                  </span>
                 </span>
                 <span
                   aria-hidden="true"
