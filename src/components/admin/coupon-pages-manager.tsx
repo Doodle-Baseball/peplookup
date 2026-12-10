@@ -7,6 +7,7 @@ import { SeoEditDialog } from '@/components/admin/seo/seo-edit-dialog';
 import { cn } from '@/lib/cn';
 import { SupplierLogo } from '@/components/ui/supplier-logo';
 import { ExternalIcon, PencilIcon, SearchIcon, TagIcon, WarningIcon } from '@/components/icons/icons';
+import { matchesSearch } from '@/lib/search-match';
 
 const PAGE_SIZE = 18;
 
@@ -88,9 +89,9 @@ export function CouponPagesManager({
     if (filter === 'customized' && !row.page.contentCustomized) return false;
     if (!needle) return true;
     return (
-      row.page.entry.name.toLowerCase().includes(needle) ||
-      row.page.entry.path.toLowerCase().includes(needle) ||
-      row.page.code.toLowerCase().includes(needle)
+      matchesSearch(row.page.entry.name, needle) ||
+      matchesSearch(row.page.entry.path, needle) ||
+      matchesSearch(row.page.code, needle)
     );
   });
 

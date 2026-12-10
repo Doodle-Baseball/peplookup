@@ -25,6 +25,7 @@ import { PaymentIcon } from '@/components/ui/payment-icon';
 import { Star3DIcon } from '@/components/ui/star-3d-icon';
 import { DirectoryFilterSelect } from './directory-filter-select';
 import { useSupplierDirectory } from './supplier-directory-state';
+import { matchesSearch } from '@/lib/search-match';
 
 /** Cards past this index share the last delay, so a full page never waits long to appear. */
 const MAX_STAGGERED_CARDS = 8;
@@ -88,7 +89,7 @@ export function SupplierDirectoryResults({
   const hasFilters = activeFilterCount > 0;
   const filtered = entries.filter(
     (entry) =>
-      (!needle || entry.name.toLowerCase().includes(needle)) &&
+      matchesSearch(entry.name, needle) &&
       (!country || shipsToCountry(entry.shipsTo, country)) &&
       (payments.length === 0 || entry.paymentCategories.some((category) => payments.includes(category))) &&
       (!established || matchesEstablished(entry.foundedYear, established, currentYear)) &&

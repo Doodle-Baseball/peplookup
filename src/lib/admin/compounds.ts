@@ -14,6 +14,7 @@ import type { Product } from '@/lib/schema';
 import { AdminDbError } from '@/lib/admin/vendors';
 import { sortByPosition } from '@/lib/display-order';
 import { byCompoundOrder } from '@/config/compound-order';
+import { matchesSearch } from '@/lib/search-match';
 
 const CONTENT_MIGRATION = 'supabase/migrations/0008_compound_content.sql';
 
@@ -54,7 +55,7 @@ export async function listCompounds(query?: string): Promise<Product[]> {
   const ordered = sortByPosition(products, byCompoundOrder);
   const q = query?.trim().toLowerCase();
   if (!q) return ordered;
-  return ordered.filter((p) => p.name.toLowerCase().includes(q));
+  return ordered.filter((p) => matchesSearch(p.name, q));
 }
 
 export async function getCompound(slug: string): Promise<Product | null> {

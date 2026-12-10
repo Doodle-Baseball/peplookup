@@ -18,6 +18,7 @@ import {
 import { cn } from '@/lib/cn';
 import { supplierPath } from '@/lib/site-paths';
 import { compareReviewVendors, DEFAULT_REVIEW_SORT, type ReviewSortKey } from '@/components/reviews/review-sort';
+import { matchesSearch } from '@/lib/search-match';
 
 /** What a vendor card needs; plain data so the server page can pass it across. */
 export interface ReviewVendor {
@@ -99,7 +100,7 @@ export function ReviewsBrowser({ vendors }: { vendors: ReviewVendor[] }) {
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const matched = needle ? vendors.filter((vendor) => vendor.name.toLowerCase().includes(needle)) : vendors;
+    const matched = needle ? vendors.filter((vendor) => matchesSearch(vendor.name, needle)) : vendors;
     return [...matched].sort(compareReviewVendors(sort));
   }, [vendors, query, sort]);
 

@@ -15,6 +15,7 @@ import {
   type SortState,
 } from '@/components/product-card/filter-sort-popup';
 import { ChevronRightIcon, FlaskIcon, SearchIcon, SlidersIcon } from '@/components/icons/icons';
+import { matchesSearch } from '@/lib/search-match';
 
 const UNCATEGORIZED = 'Uncategorized';
 /** Compounds shown before the "Load more" button reveals the rest. */
@@ -60,12 +61,12 @@ export function ProductBrowser({ products, facets }: { products: ProductCardData
   // the typed matches agree with the card grid below them.
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const pool = q ? products.filter((p) => p.name.toLowerCase().includes(q)) : products;
+    const pool = q ? products.filter((p) => matchesSearch(p.name, q)) : products;
     return pool.slice(0, SUGGESTION_LIMIT);
   }, [products, query]);
 
   const searched = query.trim()
-    ? products.filter((p) => p.name.toLowerCase().includes(query.trim().toLowerCase()))
+    ? products.filter((p) => matchesSearch(p.name, query))
     : products;
   const filtered = ready ? searched.filter((p) => matchesFilter(p, filter, likedSlugs)) : searched;
   const sorted = sortProducts(filtered, sort.sortBy);

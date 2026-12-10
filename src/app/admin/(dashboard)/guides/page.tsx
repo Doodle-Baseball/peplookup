@@ -8,6 +8,7 @@ import { GuideDuplicateButton } from '@/components/admin/guide-duplicate-button'
 import { GuidePublishToggle } from '@/components/admin/guide-publish-toggle';
 import { ExternalIcon, InfoIcon } from '@/components/icons/icons';
 import { cn } from '@/lib/cn';
+import { matchesSearch } from '@/lib/search-match';
 
 export const metadata: Metadata = { title: 'Guides | Admin', robots: { index: false, follow: false } };
 
@@ -61,7 +62,7 @@ export default async function AdminGuidesPage({
   const needle = query.toLowerCase();
   const visible = guides.filter(
     (guide) =>
-      (!needle || guide.title.toLowerCase().includes(needle)) &&
+      matchesSearch(guide.title, needle) &&
       (!categoryFilter || guide.category === categoryFilter) &&
       (statusFilter === 'all' || (statusFilter === 'published') === isLive(guide)),
   );

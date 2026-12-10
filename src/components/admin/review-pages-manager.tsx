@@ -8,6 +8,7 @@ import { SupplierLogo } from '@/components/ui/supplier-logo';
 import { StarRating } from '@/components/ui/star-rating';
 import { cn } from '@/lib/cn';
 import { ExternalIcon, PencilIcon, SearchIcon, WarningIcon } from '@/components/icons/icons';
+import { matchesSearch } from '@/lib/search-match';
 
 const PAGE_SIZE = 20;
 
@@ -88,7 +89,7 @@ export function ReviewPagesManager({
     if (filter === 'needs-seo' && row.seoReady) return false;
     if (filter === 'customized' && !row.page.contentCustomized) return false;
     if (!needle) return true;
-    return row.page.vendorName.toLowerCase().includes(needle) || row.page.entry.path.toLowerCase().includes(needle);
+    return matchesSearch(row.page.vendorName, needle) || matchesSearch(row.page.entry.path, needle);
   });
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));

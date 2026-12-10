@@ -10,6 +10,7 @@ import { COMPACT_REVIEW_CHARACTERS, wholeSentenceExcerpt } from '@/lib/featured-
 import { StarTiles } from '@/components/ui/star-tiles';
 import { StarRating } from '@/components/ui/star-rating';
 import { StarIcon, ExternalIcon, FlaskIcon, SearchIcon, DocumentIcon } from '@/components/icons/icons';
+import { matchesSearch } from '@/lib/search-match';
 
 /** Reviews visible before the list scrolls. */
 const VISIBLE_REVIEWS = 3;
@@ -91,7 +92,7 @@ export function SupplierTrustPanel({
   const matchingCoaReports = useMemo(
     () =>
       normalizedCoaQuery
-        ? coaReports.filter((report) => report.productName.toLowerCase().includes(normalizedCoaQuery))
+        ? coaReports.filter((report) => matchesSearch(report.productName, normalizedCoaQuery))
         : coaReports,
     [coaReports, normalizedCoaQuery],
   );

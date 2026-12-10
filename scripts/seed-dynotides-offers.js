@@ -6,7 +6,8 @@ const { runSeed } = require('./lib/seed-vendor-offers');
 const CATALOG = 'https://dynotides.shop/wp-content/plugins/dynotides-catalog/app';
 const photo = (file) => `${CATALOG}/assets/${file}`;
 const coa = (file) => `${CATALOG}/certificates/previews/${file}`;
-const product = (path) => `https://dynotides.shop/research-catalog/${path}/?aff=31`;
+// The store moved to dynolabs.org (dynotides.shop redirects there), with a new affiliate id.
+const product = (path) => `https://dynolabs.org/research-catalog/${path}/?aff=46`;
 
 // Prices in integer cents, sizes in mg (a blend's total). No stock status was supplied, so every
 // listing defaults to in stock.

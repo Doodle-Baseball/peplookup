@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDownIcon, SearchIcon } from '@/components/icons/icons';
+import { matchesSearch } from '@/lib/search-match';
 
 export interface ProductOption {
   slug: string;
@@ -38,7 +39,7 @@ export function ProductSelect({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return products;
-    return products.filter((p) => p.name.toLowerCase().includes(q));
+    return products.filter((p) => matchesSearch(p.name, q));
   }, [products, query]);
 
   useEffect(() => {
