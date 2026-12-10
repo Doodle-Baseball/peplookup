@@ -7,6 +7,7 @@ import { effectiveSeo, type EffectiveSeo } from '@/lib/seo-status';
 import { SeoEditDialog } from '@/components/admin/seo/seo-edit-dialog';
 import { cn } from '@/lib/cn';
 import { ExternalIcon, PencilIcon, SearchIcon, WarningIcon } from '@/components/icons/icons';
+import { matchesSearch } from '@/lib/search-match';
 
 const PAGE_SIZE = 24;
 const VISIBLE_KEYWORDS = 4;
@@ -67,10 +68,10 @@ export function SeoDashboard({ entries, setupError }: { entries: SeoEntry[]; set
     if (kind !== 'all' && row.entry.kind !== kind) return false;
     if (!needle) return true;
     return (
-      row.entry.name.toLowerCase().includes(needle) ||
-      row.entry.path.toLowerCase().includes(needle) ||
-      row.seo.title.toLowerCase().includes(needle) ||
-      row.seo.keywords.some((keyword) => keyword.toLowerCase().includes(needle))
+      matchesSearch(row.entry.name, needle) ||
+      matchesSearch(row.entry.path, needle) ||
+      matchesSearch(row.seo.title, needle) ||
+      row.seo.keywords.some((keyword) => matchesSearch(keyword, needle))
     );
   });
 

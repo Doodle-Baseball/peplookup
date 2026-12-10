@@ -7,6 +7,7 @@ import { couponPagePath } from '@/lib/coupon-pages';
 import { supplierGoPath } from '@/lib/go-links';
 import { ArrowRightIcon, CheckIcon, ChevronDownIcon, CopyIcon, ExternalIcon, SearchIcon } from '@/components/icons/icons';
 import { compareCouponVendors, DEFAULT_COUPON_SORT, type CouponSortKey } from '@/components/coupons/coupon-sort';
+import { matchesSearch } from '@/lib/search-match';
 
 /** Every supplier shown here is guaranteed by the page to carry a coupon. */
 export type CouponVendor = Supplier & {
@@ -82,9 +83,9 @@ export function CouponBrowser({
     const matched = q
       ? vendors.filter(
           (vendor) =>
-            vendor.name.toLowerCase().includes(q) ||
-            vendor.coupon.code.toLowerCase().includes(q) ||
-            (vendor.description ?? '').toLowerCase().includes(q),
+            matchesSearch(vendor.name, q) ||
+            matchesSearch(vendor.coupon.code, q) ||
+            matchesSearch(vendor.description ?? '', q),
         )
       : vendors;
 

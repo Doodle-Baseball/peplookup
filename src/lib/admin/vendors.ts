@@ -21,6 +21,7 @@ import {
   updateVendorReviewCount,
 } from '@/lib/supabase/supplier-extension';
 import type { VendorExtensionFields, VendorExtensionSubmission } from '@/lib/extension/vendor-fields';
+import { matchesSearch } from '@/lib/search-match';
 
 export class AdminDbError extends Error {}
 
@@ -68,7 +69,7 @@ export async function listVendors(query?: string): Promise<Supplier[]> {
 
   const q = query?.trim().toLowerCase();
   if (!q) return ordered;
-  return ordered.filter((s) => s.name.toLowerCase().includes(q));
+  return ordered.filter((s) => matchesSearch(s.name, q));
 }
 
 export async function getVendor(slug: string): Promise<Supplier | null> {

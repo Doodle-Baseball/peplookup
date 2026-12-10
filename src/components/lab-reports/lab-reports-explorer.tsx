@@ -16,6 +16,7 @@ import { SupplierLogo } from '@/components/ui/supplier-logo';
 import { OfferImage } from '@/components/offer-image/offer-image';
 import { splitCategories } from '@/lib/categories';
 import { cn } from '@/lib/cn';
+import { matchesSearch } from '@/lib/search-match';
 
 export interface LabTestRow {
   key: string;
@@ -104,7 +105,7 @@ function matchRows(rows: LabTestRow[], query: string): LabTestRow[] {
   const q = query.trim().toLowerCase();
   if (!q) return rows;
   return rows.filter((row) =>
-    [row.productName, row.formLabel, row.doseLabel].some((field) => field.toLowerCase().includes(q)),
+    [row.productName, row.formLabel, row.doseLabel].some((field) => matchesSearch(field, q)),
   );
 }
 
@@ -116,8 +117,8 @@ function matchVendors(vendors: LabVendorGroup[], query: string): LabVendorGroup[
   const q = query.trim().toLowerCase();
   if (!q) return vendors;
   return vendors.flatMap((v) => {
-    if (v.name.toLowerCase().includes(q)) return [v];
-    const rows = v.rows.filter((r) => r.productName.toLowerCase().includes(q));
+    if (matchesSearch(v.name, q)) return [v];
+    const rows = v.rows.filter((r) => matchesSearch(r.productName, q));
     return rows.length > 0 ? [{ ...v, rows }] : [];
   });
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDownIcon, SearchIcon } from '@/components/icons/icons';
+import { matchesSearch } from '@/lib/search-match';
 
 export interface VendorOption {
   slug: string;
@@ -35,7 +36,7 @@ export function VendorSelect({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return vendors;
-    return vendors.filter((v) => v.name.toLowerCase().includes(q));
+    return vendors.filter((v) => matchesSearch(v.name, q));
   }, [vendors, query]);
 
   useEffect(() => {

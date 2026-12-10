@@ -8,6 +8,7 @@ import { StarRating } from '@/components/ui/star-rating';
 import { formatDate, formatRating } from '@/lib/format';
 import { BoxIcon, CalendarIcon, ChevronRightIcon, SearchIcon } from '@/components/icons/icons';
 import { useSupplierDirectory } from '@/components/suppliers/supplier-directory-state';
+import { matchesSearch } from '@/lib/search-match';
 
 /**
  * Suggestions listed when the field is focused but empty or mid-search.
@@ -56,7 +57,7 @@ export function SupplierSearchBox({ suppliers }: { suppliers: SupplierSuggestion
   }, [open]);
 
   const q = value.trim().toLowerCase();
-  const suggestions = (q ? suppliers.filter((s) => s.name.toLowerCase().includes(q)) : suppliers).slice(
+  const suggestions = (q ? suppliers.filter((s) => matchesSearch(s.name, q)) : suppliers).slice(
     0,
     SUGGESTION_LIMIT,
   );

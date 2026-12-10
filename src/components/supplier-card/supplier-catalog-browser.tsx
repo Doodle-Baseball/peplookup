@@ -6,6 +6,7 @@ import { OfferVariantCard } from '@/components/offer-card/offer-variant-card';
 import { CatalogFilterSelect, type CatalogFilterOption } from './catalog-filter-select';
 import { CatalogPager } from './catalog-pager';
 import type { CatalogProduct } from './catalog-products';
+import { matchesSearch } from '@/lib/search-match';
 
 /** Product Catalog tiles per page, 3 rows of the 3-column grid. */
 const CATALOG_PAGE_SIZE = 9;
@@ -59,7 +60,7 @@ export function SupplierCatalogBrowser({
           (variant) => (!form || variant.form === form) && (sizeMcg === undefined || variant.vialMcg === sizeMcg),
         ),
       }))
-      .filter((product) => product.variants.length > 0 && (!needle || product.name.toLowerCase().includes(needle)));
+      .filter((product) => product.variants.length > 0 && matchesSearch(product.name, needle));
   }, [products, trimmedQuery, form, size]);
 
   const pageCount = Math.max(1, Math.ceil(matching.length / CATALOG_PAGE_SIZE));
