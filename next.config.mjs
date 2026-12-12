@@ -40,6 +40,8 @@ const nextConfig = {
       { source: '/supplier/main-peptides', destination: '/supplier', statusCode: 301 },
       // Old duplicate address of Pure Amino's profile.
       { source: '/supplier/pure-amino-2', destination: '/supplier/pure-amino', statusCode: 301 },
+      // Puratek Peptides' profile moved from /supplier/puratek to /supplier/puratek-peptides.
+      { source: '/supplier/puratek', destination: '/supplier/puratek-peptides', statusCode: 301 },
       { source: '/coupon/zestyrat-coupon-code', destination: '/coupon', statusCode: 301 },
     ];
   },

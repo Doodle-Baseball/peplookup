@@ -215,6 +215,7 @@ export default async function SupplierPage({
     marketOffers,
     activeSupplierSlugs: new Set(allSuppliers.filter((entry) => entry.isActive).map((entry) => entry.slug)),
     productNames: new Map(allProducts.map((product) => [product.slug, product.name])),
+    couponPercentOff: supplier.coupon?.percentOff ?? null,
   });
   // Without size chips, several cards with one product name read as duplicates, so the panel shows one COA per product.
   const shownCoaReports = oneCoaPerProduct(coaReports);
@@ -424,7 +425,7 @@ export default async function SupplierPage({
           intro={sections.market.body}
           supplierName={supplier.name}
           rows={marketRows}
-          couponCode={supplier.coupon?.code ?? null}
+          coupon={supplier.coupon}
           sortParam={msort}
           className="mt-4 sm:mt-6"
         />

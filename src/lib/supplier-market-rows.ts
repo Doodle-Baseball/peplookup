@@ -1,4 +1,4 @@
-import { effectivePrice } from '@/lib/price';
+import { couponAdjustedPrice, effectivePrice, hasDiscount } from '@/lib/price';
 import type { Cents, Currency } from '@/lib/money';
 import type { Offer } from '@/lib/schema';
 import { toListing } from '@/lib/supplier-facts';
@@ -17,7 +17,10 @@ export interface SupplierMarketRow {
   sizeLabel: string;
   /** Micrograms in the vial, so size sorts by amount rather than by label. */
   vialMcg: number;
-  /** The supplier's cheapest in-stock vial (or pack) of this size, sale price when it has one. */
+  /**
+   * The supplier's cheapest in-stock vial (or pack) of this size: its sale price
+   * when it has one, otherwise its price after the supplier's coupon.
+   */
   price: Cents;
   currency: Currency;
   /**
@@ -42,11 +45,26 @@ function isMgVial(offer: Offer): boolean {
   return offer.inStock && offer.form === 'vial' && !NON_PEPTIDE_SLUGS.has(offer.productSlug);
 }
 
+/**
+ * What the supplier's own listing costs at checkout. Same rule as the catalogue
+ * cards: a coupon steps in only when there's no recorded sale price, since a
+ * scraped price is a fact and a coupon is a rule.
+ */
+function priceAfterCoupon(offer: Offer, couponPercentOff: number | null): Cents {
+  const listing = toListing(offer);
+  const observedPrice = effectivePrice(listing);
+  if (couponPercentOff === null || hasDiscount(listing)) return observedPrice;
+  return couponAdjustedPrice(observedPrice, couponPercentOff);
+}
+
 /** Each supplier's cheapest price among the given listings. */
-function cheapestPerSupplier(offers: readonly Offer[]): Map<string, Cents> {
+function cheapestPerSupplier(
+  offers: readonly Offer[],
+  priceOf: (offer: Offer) => Cents = (offer) => effectivePrice(toListing(offer)),
+): Map<string, Cents> {
   const cheapest = new Map<string, Cents>();
   for (const offer of offers) {
-    const price = effectivePrice(toListing(offer));
+    const price = priceOf(offer);
     const current = cheapest.get(offer.supplierSlug);
     if (current === undefined || price < current) cheapest.set(offer.supplierSlug, price);
   }
@@ -63,6 +81,7 @@ function bestRow(
   productName: string,
   ownVials: readonly Offer[],
   otherSingleVials: readonly Offer[],
+  couponPercentOff: number | null,
 ): SupplierMarketRow | null {
   let best: SupplierMarketRow | null = null;
   for (const variant of new Set(ownVials.map((offer) => `${offer.vialSize}|${offer.vialCount}|${offer.currency}`))) {
@@ -78,7 +97,7 @@ function bestRow(
       productName,
       sizeLabel: vialCount > 1 ? `${vialSize / 1000}mg × ${vialCount}` : `${vialSize / 1000}mg`,
       vialMcg: vialSize,
-      price: cheapestPerSupplier(ownOfSize).get(supplierSlug)!,
+      price: cheapestPerSupplier(ownOfSize, (offer) => priceAfterCoupon(offer, couponPercentOff)).get(supplierSlug)!,
       currency,
       othersAveragePrice: othersAverageVialPrice * vialCount,
       othersCount: others.size,
@@ -106,11 +125,14 @@ export function supplierMarketRows({
   marketOffers,
   activeSupplierSlugs,
   productNames,
+  couponPercentOff = null,
 }: {
   supplierSlug: string;
   marketOffers: readonly Offer[];
   activeSupplierSlugs: ReadonlySet<string>;
   productNames: ReadonlyMap<string, string>;
+  /** The supplier's own coupon, applied to its prices only; the market average stays before coupons. */
+  couponPercentOff?: number | null;
 }): SupplierMarketRow[] {
   const inMarket = marketOffers.filter(
     (offer) =>
@@ -129,7 +151,9 @@ export function supplierMarketRows({
     const singles = ownVials.filter(isSingleMgVial);
     const packs = ownVials.filter((offer) => !isSingleMgVial(offer));
     // Packs stand in only when no single vial of this compound finds a match.
-    const row = bestRow(supplierSlug, productName, singles, others) ?? bestRow(supplierSlug, productName, packs, others);
+    const row =
+      bestRow(supplierSlug, productName, singles, others, couponPercentOff) ??
+      bestRow(supplierSlug, productName, packs, others, couponPercentOff);
     if (row) rows.push(row);
   }
 
