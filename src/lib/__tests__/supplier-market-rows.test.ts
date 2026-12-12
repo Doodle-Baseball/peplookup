@@ -125,6 +125,58 @@ describe('supplierMarketRows with packs only', () => {
   });
 });
 
+describe('supplierMarketRows with a coupon', () => {
+  const couponOffers: Offer[] = [
+    // List price only: the coupon applies. $49.99 at 15% off is $42.49 (4249.15 rounds down).
+    offer('coupon-shop', 'bpc-157', 4999),
+    // A recorded sale price is a fact, so the coupon leaves it alone.
+    offer('coupon-shop', 'epitalon', 6000, { salePrice: 5500 }),
+    offer('other-a', 'bpc-157', 4000),
+    offer('other-b', 'bpc-157', 6000),
+    offer('other-a', 'epitalon', 7000),
+  ];
+  const withCoupon = (couponPercentOff: number | null) =>
+    supplierMarketRows({
+      supplierSlug: 'coupon-shop',
+      marketOffers: couponOffers,
+      activeSupplierSlugs: ACTIVE,
+      productNames: PRODUCT_NAMES,
+      couponPercentOff,
+    });
+
+  it('shows the supplier’s list price after its coupon', () => {
+    expect(withCoupon(15).find((row) => row.productSlug === 'bpc-157')).toMatchObject({ price: 4249 });
+  });
+
+  it('keeps a recorded sale price as it is', () => {
+    expect(withCoupon(15).find((row) => row.productSlug === 'epitalon')).toMatchObject({ price: 5500 });
+  });
+
+  it('never applies the coupon to the other suppliers’ average', () => {
+    expect(withCoupon(15).find((row) => row.productSlug === 'bpc-157')!.othersAveragePrice).toBe(5000);
+  });
+
+  it('picks the cheapest vial after the coupon', () => {
+    // $50 list at 20% off ($40) beats a $45 sale price the coupon cannot touch.
+    const rows = supplierMarketRows({
+      supplierSlug: 'coupon-shop',
+      marketOffers: [
+        offer('coupon-shop', 'bpc-157', 5000),
+        offer('coupon-shop', 'bpc-157', 6000, { salePrice: 4500 }),
+        offer('other-a', 'bpc-157', 4000),
+      ],
+      activeSupplierSlugs: ACTIVE,
+      productNames: PRODUCT_NAMES,
+      couponPercentOff: 20,
+    });
+    expect(rows[0]).toMatchObject({ price: 4000 });
+  });
+
+  it('is unchanged without a coupon', () => {
+    expect(withCoupon(null).find((row) => row.productSlug === 'bpc-157')).toMatchObject({ price: 4999 });
+  });
+});
+
 describe('parseMarketSort', () => {
   it('reads a valid key and direction', () => {
     expect(parseMarketSort('market-desc')).toEqual({ key: 'market', direction: 'desc' });
