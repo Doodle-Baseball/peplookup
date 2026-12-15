@@ -1,0 +1,110 @@
+// Adds Peptide Maxxing's product listings, as supplied from peptidemaxxing.com,
+// to the Supabase `offers` table. See scripts/lib/seed-vendor-offers.js.
+const { runSeed } = require('./lib/seed-vendor-offers');
+
+const REF = '?pshref=PEPLOOKUP';
+const image = (file) => `https://cdn.peptidemaxxing.com/public/${file}${REF}`;
+// Same image files, with the cache-busting parameter the vendor supplied on them.
+const imageReset = (file) => `https://cdn.peptidemaxxing.com/public/${file}?cache_reset_num=1&pshref=PEPLOOKUP`;
+const product = (slug) => `https://peptidemaxxing.com/products/details/${slug}${REF}`;
+// Every listing was supplied with the vendor's COA page rather than a per-product certificate.
+const COA_PAGE = `https://peptidemaxxing.com/coa${REF}`;
+
+// A "10-vials kit" is `count: 10` at the per-vial `mg`. Capsules store mg per capsule with
+// `count` capsules, so a 10-bottle pack of 60-capsule bottles is `count: 600`. Bacteriostatic
+// water stores ml on the `mg` field. Only the two sprays were marked out of stock; every other
+// listing takes the shared default (in stock).
+const listings = [
+  { productSlug: 'bpc-157', mg: 10, priceCents: 3900, imageUrl: image('5_BPC-157-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('bpc-157-10mg') },
+  { productSlug: 'bpc-157', mg: 10, count: 10, priceCents: 23400, imageUrl: image('5_BPC-157-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('bpc-157-10mg') },
+  { productSlug: 'bpc-157', form: 'capsule', mg: 0.5, count: 60, priceCents: 8400, imageUrl: image('2_BPC-500mcg.webp'), coaUrl: COA_PAGE, productUrl: product('bpc-157-500-mcg-units') },
+  { productSlug: 'bpc-157', form: 'capsule', mg: 0.5, count: 600, priceCents: 50400, imageUrl: image('2_BPC-500mcg.webp'), coaUrl: COA_PAGE, productUrl: product('bpc-157-500-mcg-units') },
+  { productSlug: 'tb-500', mg: 10, priceCents: 5900, imageUrl: image('33_TB-500-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('tb-500') },
+  { productSlug: 'tb-500', mg: 10, count: 10, priceCents: 35400, imageUrl: image('33_TB-500-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('tb-500') },
+  { productSlug: 'bpc-157-tb-500', mg: 10, priceCents: 4130, imageUrl: image('2_BPC%2BTB-BLEND-10MG_updated.webp'), coaUrl: COA_PAGE, productUrl: product('bpc-157-tb-500-10mg-5mg5mg') },
+  { productSlug: 'bpc-157-tb-500', mg: 10, count: 10, priceCents: 29500, imageUrl: image('2_BPC%2BTB-BLEND-10MG_updated.webp'), coaUrl: COA_PAGE, productUrl: product('bpc-157-tb-500-10mg-5mg5mg') },
+  { productSlug: 'bpc-157-tb-500', mg: 20, priceCents: 6440, imageUrl: image('3_BPC%2BTB-BLEND-20MG_updated.webp'), coaUrl: COA_PAGE, productUrl: product('bpc-157-tb-500-20mg-10mg10mg') },
+  { productSlug: 'bpc-157-tb-500', mg: 20, count: 10, priceCents: 46000, imageUrl: image('3_BPC%2BTB-BLEND-20MG_updated.webp'), coaUrl: COA_PAGE, productUrl: product('bpc-157-tb-500-20mg-10mg10mg') },
+  { productSlug: 'ghk-cu', mg: 50, priceCents: 3400, imageUrl: image('12_GHK-CU_50mg_Blue_updated_1.webp'), coaUrl: COA_PAGE, productUrl: product('ghk-cu') },
+  { productSlug: 'ghk-cu', mg: 50, count: 10, priceCents: 20400, imageUrl: image('12_GHK-CU_50mg_Blue_updated_1.webp'), coaUrl: COA_PAGE, productUrl: product('ghk-cu') },
+  { productSlug: 'ghk-cu', form: 'capsule', mg: 2, count: 60, priceCents: 8500, imageUrl: image('5_GHKCU-2mg.webp'), coaUrl: COA_PAGE, productUrl: product('ghk-cu-2-mg-units') },
+  { productSlug: 'ghk-cu', form: 'capsule', mg: 2, count: 600, priceCents: 51000, imageUrl: image('5_GHKCU-2mg.webp'), coaUrl: COA_PAGE, productUrl: product('ghk-cu-2-mg-units') },
+  { productSlug: 'retatrutide', mg: 10, priceCents: 5900, imageUrl: imageReset('56_FIXED_RETATRUTIDE-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('rt-series-10mg') },
+  { productSlug: 'retatrutide', mg: 10, count: 10, priceCents: 35400, imageUrl: imageReset('56_FIXED_RETATRUTIDE-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('rt-series-10mg') },
+  { productSlug: 'retatrutide', mg: 20, priceCents: 10400, imageUrl: imageReset('57_FIXED_RETATRUTIDE-20mg.webp'), coaUrl: COA_PAGE, productUrl: product('rt-series-20mg') },
+  { productSlug: 'retatrutide', mg: 20, count: 10, priceCents: 62400, imageUrl: imageReset('57_FIXED_RETATRUTIDE-20mg.webp'), coaUrl: COA_PAGE, productUrl: product('rt-series-20mg') },
+  { productSlug: 'retatrutide', mg: 30, priceCents: 13900, imageUrl: imageReset('58_FIXED_RETATRUTIDE-30mg.webp'), coaUrl: COA_PAGE, productUrl: product('rt-series-30mg') },
+  { productSlug: 'retatrutide', mg: 30, count: 10, priceCents: 83400, imageUrl: imageReset('58_FIXED_RETATRUTIDE-30mg.webp'), coaUrl: COA_PAGE, productUrl: product('rt-series-30mg') },
+  { productSlug: 'retatrutide', mg: 60, priceCents: 21900, imageUrl: imageReset('59_FIXED_RETATRUTIDE-60mg.webp'), coaUrl: COA_PAGE, productUrl: product('rt-series-60mg') },
+  { productSlug: 'retatrutide', mg: 60, count: 10, priceCents: 131400, imageUrl: imageReset('59_FIXED_RETATRUTIDE-60mg.webp'), coaUrl: COA_PAGE, productUrl: product('rt-series-60mg') },
+  { productSlug: 'tirzepatide', mg: 10, priceCents: 4900, imageUrl: imageReset('62_FIXED_TIRZEPATIDE-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('tz-series-10mg') },
+  { productSlug: 'tirzepatide', mg: 10, count: 10, priceCents: 29400, imageUrl: imageReset('62_FIXED_TIRZEPATIDE-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('tz-series-10mg') },
+  { productSlug: 'tirzepatide', mg: 30, priceCents: 9900, imageUrl: imageReset('63_FIXED_TIRZEPATIDE-30mg.webp'), coaUrl: COA_PAGE, productUrl: product('tz-series-30mg') },
+  { productSlug: 'tirzepatide', mg: 30, count: 10, priceCents: 59400, imageUrl: imageReset('63_FIXED_TIRZEPATIDE-30mg.webp'), coaUrl: COA_PAGE, productUrl: product('tz-series-30mg') },
+  { productSlug: 'tirzepatide', mg: 60, priceCents: 15400, imageUrl: imageReset('64_FIXED_TIRZEPATIDE-60mg.webp'), coaUrl: COA_PAGE, productUrl: product('tz-series-60mg') },
+  { productSlug: 'tirzepatide', mg: 60, count: 10, priceCents: 92400, imageUrl: imageReset('64_FIXED_TIRZEPATIDE-60mg.webp'), coaUrl: COA_PAGE, productUrl: product('tz-series-60mg') },
+  { productSlug: 'semaglutide', mg: 10, priceCents: 5400, imageUrl: imageReset('61_FIXED_SEMAGLUTIDE-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('sema-series-10mg') },
+  { productSlug: 'semaglutide', mg: 10, count: 10, priceCents: 32400, imageUrl: imageReset('61_FIXED_SEMAGLUTIDE-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('sema-series-10mg') },
+  { productSlug: 'cagrilintide', mg: 10, priceCents: 7900, imageUrl: imageReset('54_FIXED_CAGRILINTIDE-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('cag-series') },
+  { productSlug: 'cagrilintide', mg: 10, count: 10, priceCents: 47400, imageUrl: imageReset('54_FIXED_CAGRILINTIDE-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('cag-series') },
+  { productSlug: 'ipamorelin', mg: 10, priceCents: 4900, imageUrl: image('17_IPAMORELIN-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('ipamorelin') },
+  { productSlug: 'ipamorelin', mg: 10, count: 10, priceCents: 29400, imageUrl: image('17_IPAMORELIN-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('ipamorelin') },
+  { productSlug: 'tesamorelin', mg: 10, priceCents: 5900, imageUrl: image('34_TESAMORELIN-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('tesamorelin-ghrh') },
+  { productSlug: 'tesamorelin', mg: 10, count: 10, priceCents: 35400, imageUrl: image('34_TESAMORELIN-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('tesamorelin-ghrh') },
+  { productSlug: 'sermorelin', mg: 10, priceCents: 7000, imageUrl: image('32_SERMORELIN-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('sermorelin-ghrh') },
+  { productSlug: 'sermorelin', mg: 10, count: 10, priceCents: 42000, imageUrl: image('32_SERMORELIN-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('sermorelin-ghrh') },
+  { productSlug: 'nad', mg: 500, priceCents: 5900, imageUrl: image('6_NAD-500mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('nad-plus-lyophilized') },
+  { productSlug: 'nad', mg: 500, count: 10, priceCents: 35400, imageUrl: image('6_NAD-500mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('nad-plus-lyophilized') },
+  { productSlug: 'nad', mg: 1000, priceCents: 9900, imageUrl: image('10_NAD-1000mg_NEW.webp'), coaUrl: COA_PAGE, productUrl: product('nad-plus-lyophilized-1000mg') },
+  { productSlug: 'nad', mg: 1000, count: 10, priceCents: 59400, imageUrl: image('10_NAD-1000mg_NEW.webp'), coaUrl: COA_PAGE, productUrl: product('nad-plus-lyophilized-1000mg') },
+  { productSlug: 'mots-c', mg: 10, priceCents: 3900, imageUrl: image('21_MOTS-C-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('mots-c') },
+  { productSlug: 'mots-c', mg: 10, count: 10, priceCents: 23400, imageUrl: image('21_MOTS-C-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('mots-c') },
+  { productSlug: 'mots-c', mg: 40, priceCents: 11900, imageUrl: image('44_MOTS-C-40mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('mots-c-40') },
+  { productSlug: 'mots-c', mg: 40, count: 10, priceCents: 71400, imageUrl: image('44_MOTS-C-40mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('mots-c-40') },
+  { productSlug: 'epitalon', mg: 10, priceCents: 3500, imageUrl: image('11_EPITALON-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('epitalon') },
+  { productSlug: 'epitalon', mg: 10, count: 10, priceCents: 21000, imageUrl: image('11_EPITALON-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('epitalon') },
+  { productSlug: 'epitalon', mg: 50, priceCents: 9000, imageUrl: imageReset('41_EPITALON-50mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('epitalon50') },
+  { productSlug: 'epitalon', mg: 50, count: 10, priceCents: 54000, imageUrl: imageReset('41_EPITALON-50mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('epitalon50') },
+  { productSlug: 'semax', mg: 10, priceCents: 3900, imageUrl: image('31_SEMAX-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('semax') },
+  { productSlug: 'semax', mg: 10, count: 10, priceCents: 23400, imageUrl: image('31_SEMAX-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('semax') },
+  { productSlug: 'semax', form: 'spray', mg: 15, priceCents: 5900, inStock: false, imageUrl: image('semax-atomizer.webp'), coaUrl: COA_PAGE, productUrl: product('semax-atomizer-15mg') },
+  { productSlug: 'selank', mg: 10, priceCents: 3900, imageUrl: image('28_SELANK-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('selank') },
+  { productSlug: 'selank', mg: 10, count: 10, priceCents: 23400, imageUrl: image('28_SELANK-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('selank') },
+  { productSlug: 'selank', form: 'spray', mg: 15, priceCents: 5900, inStock: false, imageUrl: image('selank-atomizer.webp'), coaUrl: COA_PAGE, productUrl: product('selank-atomizer-15mg') },
+  { productSlug: 'pt-141', mg: 10, priceCents: 3900, imageUrl: image('22_PT-141-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('pt-141') },
+  { productSlug: 'pt-141', mg: 10, count: 10, priceCents: 23400, imageUrl: image('22_PT-141-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('pt-141') },
+  { productSlug: '5-amino-1mq', mg: 50, priceCents: 7900, imageUrl: image('45_5_AMINO-1MQ-50mg_final.webp'), coaUrl: COA_PAGE, productUrl: product('5-amino-1mq-50mg') },
+  { productSlug: '5-amino-1mq', mg: 50, count: 10, priceCents: 47400, imageUrl: image('45_5_AMINO-1MQ-50mg_final.webp'), coaUrl: COA_PAGE, productUrl: product('5-amino-1mq-50mg') },
+  { productSlug: 'ss-31-elamipretide', mg: 10, priceCents: 4500, imageUrl: image('49_SS-31-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('ss-31-10mg') },
+  { productSlug: 'ss-31-elamipretide', mg: 10, count: 10, priceCents: 27000, imageUrl: image('49_SS-31-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('ss-31-10mg') },
+  { productSlug: 'ss-31-elamipretide', mg: 50, priceCents: 14900, imageUrl: image('51_SS-31-50mg.webp'), coaUrl: COA_PAGE, productUrl: product('ss-31-50mg') },
+  { productSlug: 'ss-31-elamipretide', mg: 50, count: 10, priceCents: 89400, imageUrl: image('51_SS-31-50mg.webp'), coaUrl: COA_PAGE, productUrl: product('ss-31-50mg') },
+  { productSlug: 'dsip', mg: 10, priceCents: 4900, imageUrl: image('10_DSIP-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('dsip') },
+  { productSlug: 'dsip', mg: 10, count: 10, priceCents: 29400, imageUrl: image('10_DSIP-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('dsip') },
+  // Supplied as 1000mg: a 10 ml vial at 100 mg/ml, as the product address says.
+  { productSlug: 'glutathione', mg: 1000, priceCents: 4500, imageUrl: imageReset('1_GLUTATHIONE-100mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('l-glutathione-solution-100mgml-10-ml-vial-size') },
+  { productSlug: 'glutathione', mg: 1000, count: 10, priceCents: 27000, imageUrl: imageReset('1_GLUTATHIONE-100mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('l-glutathione-solution-100mgml-10-ml-vial-size') },
+  // The 50mg AHK-Cu listings were supplied with the GHK-Cu 50mg photo; kept as supplied.
+  { productSlug: 'ahk-cu', mg: 50, priceCents: 3400, imageUrl: image('12_GHK-CU_50mg_Blue_updated_1.webp'), coaUrl: COA_PAGE, productUrl: product('ahk-cu') },
+  { productSlug: 'ahk-cu', mg: 50, count: 10, priceCents: 20400, imageUrl: image('12_GHK-CU_50mg_Blue_updated_1.webp'), coaUrl: COA_PAGE, productUrl: product('ahk-cu') },
+  { productSlug: 'ahk-cu', mg: 100, priceCents: 4500, imageUrl: imageReset('46_AHK-CU-100mg.webp'), coaUrl: COA_PAGE, productUrl: product('ahk-cu') },
+  { productSlug: 'ahk-cu', mg: 100, count: 10, priceCents: 27000, imageUrl: imageReset('46_AHK-CU-100mg.webp'), coaUrl: COA_PAGE, productUrl: product('ahk-cu') },
+  { productSlug: 'cagrisema', mg: 10, priceCents: 7350, imageUrl: imageReset('60_FIXED_SEMA+CAG-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('sema-cag') },
+  { productSlug: 'cagrisema', mg: 10, count: 10, priceCents: 52500, imageUrl: imageReset('60_FIXED_SEMA+CAG-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('sema-cag') },
+  { productSlug: 'melanotan-2', mg: 10, priceCents: 4000, imageUrl: image('20_MELANOTAN-2-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('melanotan-2-mt-2') },
+  { productSlug: 'melanotan-2', mg: 10, count: 10, priceCents: 24000, imageUrl: image('20_MELANOTAN-2-10mg_updated.webp'), coaUrl: COA_PAGE, productUrl: product('melanotan-2-mt-2') },
+  { productSlug: 'cjc-1295-no-dac', mg: 10, priceCents: 4900, imageUrl: image('47_CJC-NO-DAC-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('cjc-1295-no-dac-10mg') },
+  { productSlug: 'cjc-1295-no-dac', mg: 10, count: 10, priceCents: 29400, imageUrl: image('47_CJC-NO-DAC-10mg.webp'), coaUrl: COA_PAGE, productUrl: product('cjc-1295-no-dac-10mg') },
+  { productSlug: 'glow', mg: 70, priceCents: 6860, imageUrl: image('13_GLOW-70mg_updated_1.webp'), coaUrl: COA_PAGE, productUrl: product('glow-blend') },
+  { productSlug: 'glow', mg: 70, count: 10, priceCents: 49000, imageUrl: image('13_GLOW-70mg_updated_1.webp'), coaUrl: COA_PAGE, productUrl: product('glow-blend') },
+  { productSlug: 'klow', mg: 80, priceCents: 7630, imageUrl: image('18_KLOW-80mg_updated_1.webp'), coaUrl: COA_PAGE, productUrl: product('klow-blend') },
+  { productSlug: 'klow', mg: 80, count: 10, priceCents: 54500, imageUrl: image('18_KLOW-80mg_updated_1.webp'), coaUrl: COA_PAGE, productUrl: product('klow-blend') },
+  { productSlug: 'bacteriostatic-water', mg: 2, priceCents: 800, imageUrl: imageReset('43_BAC-WATER-2mL_updated.webp'), coaUrl: COA_PAGE, productUrl: product('reconstitution-solution-2-ml-solution') },
+  { productSlug: 'bacteriostatic-water', mg: 2, count: 10, priceCents: 4800, imageUrl: imageReset('43_BAC-WATER-2mL_updated.webp'), coaUrl: COA_PAGE, productUrl: product('reconstitution-solution-2-ml-solution') },
+  { productSlug: 'bacteriostatic-water', mg: 10, priceCents: 1500, imageUrl: imageReset('8_BAC-WATER-10mL_updated.webp'), coaUrl: COA_PAGE, productUrl: product('reconstitution-solution-10-ml-solution') },
+  { productSlug: 'bacteriostatic-water', mg: 10, count: 10, priceCents: 9000, imageUrl: imageReset('8_BAC-WATER-10mL_updated.webp'), coaUrl: COA_PAGE, productUrl: product('reconstitution-solution-10-ml-solution') },
+  { productSlug: 'ipamorelin-cjc-1295-no-dac', mg: 10, priceCents: 3360, imageUrl: image('9_CJC%2BIPA-BLEND-10MG_updated.webp'), coaUrl: COA_PAGE, productUrl: product('cjc-1295-no-dac-ipamorelin') },
+  { productSlug: 'ipamorelin-cjc-1295-no-dac', mg: 10, count: 10, priceCents: 24000, imageUrl: image('9_CJC%2BIPA-BLEND-10MG_updated.webp'), coaUrl: COA_PAGE, productUrl: product('cjc-1295-no-dac-ipamorelin') },
+];
+
+runSeed({ supplierSlug: 'peptide-maxxing', listings });
