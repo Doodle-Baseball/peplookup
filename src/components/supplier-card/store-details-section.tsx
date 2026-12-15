@@ -123,6 +123,7 @@ export function StoreDetailsSection({ supplier, className }: { supplier: Supplie
               supplierName={supplier.name}
               supplierSlug={supplier.slug}
               paymentMethods={supplier.paymentMethods}
+              twoColumnsFrom={6}
             />
           </Popover>
         ) : null}
