@@ -6,7 +6,7 @@ import {
   type SupplierExtensionSettings,
 } from '../feed';
 
-const ORIGIN = 'https://www.peplookup.com';
+const ORIGIN = 'https://peplookup.us';
 
 function supplier(overrides: Partial<ExtensionFeedSupplierSource> & { slug: string }): ExtensionFeedSupplierSource {
   return {
@@ -60,8 +60,8 @@ describe('buildExtensionFeed', () => {
           domains: ['purgolabs.com'],
           discount: '15% Off Sitewide',
           code: 'PEPLOOKUP',
-          offerUrl: 'https://www.peplookup.com/go?to=purgo-labs&src=extension',
-          profileUrl: 'https://www.peplookup.com/supplier/purgo-labs',
+          offerUrl: 'https://peplookup.us/go?to=purgo-labs&src=extension',
+          profileUrl: 'https://peplookup.us/supplier/purgo-labs',
           logoUrl: 'https://cdn.example.com/purgo.png',
           trustpilot: { rating: 4.7, reviews: 120 },
         },
@@ -168,7 +168,7 @@ describe('buildExtensionFeed', () => {
     const bySlug = new Map(feed.suppliers.map((entry) => [entry.id, entry]));
     expect(bySlug.get('a')?.code).toBe('SAVE10');
     expect(bySlug.get('a')?.logoUrl).toBe('https://icons.example/a.png');
-    expect(bySlug.get('b')?.logoUrl).toBe('https://www.peplookup.com/logos/b.png');
+    expect(bySlug.get('b')?.logoUrl).toBe('https://peplookup.us/logos/b.png');
     expect(bySlug.get('c')?.logoUrl).toBeNull();
   });
 

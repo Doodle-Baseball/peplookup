@@ -13,7 +13,8 @@ const INPUT_CLASS =
 
 /** Hosts whose images this site controls: the upload bucket and the site itself. */
 function ownImageHosts(): Set<string> {
-  const hosts = new Set(['www.peplookup.com', 'peplookup.com']);
+  // The .com hosts stay so covers saved before the move to peplookup.us are still recognised.
+  const hosts = new Set(['www.peplookup.us', 'peplookup.us', 'www.peplookup.com', 'peplookup.com']);
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (supabaseUrl) {
     try {

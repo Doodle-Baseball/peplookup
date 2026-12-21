@@ -33,7 +33,7 @@ export const MAX_AGE_DAYS = 30;
 export const OUTLIER_HIGH_MULTIPLE = 5n;
 export const OUTLIER_LOW_DIVISOR = 5n;
 
-const SITE_ORIGIN = 'https://www.peplookup.com';
+const SITE_ORIGIN = 'https://peplookup.us';
 
 export type DatasetForm = 'vial' | 'capsule' | 'nasal' | 'topical' | 'other';
 
