@@ -42,8 +42,8 @@ export const metadata: Metadata = {
   },
 };
 
-/** Google Analytics 4 measurement ID. Public by design: it ships to every visitor's browser. */
-const GA_MEASUREMENT_ID = 'G-CTRYVJ794V';
+/** Google Tag Manager container. Public by design: it ships to every visitor's browser. */
+const GTM_CONTAINER_ID = 'GTM-KKJFJLJR';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -57,13 +57,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 new MutationObserver(function(m){for(var i=0;i<m.length;i++)s(m[i].target);}).observe(document.documentElement,{attributes:true,attributeFilter:[a],subtree:true});
 document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('['+a+']').forEach(s);});})();`}
         </Script>
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
-        <Script id="google-analytics" strategy="afterInteractive">
+        {/* Sets up dataLayer before the container script below loads, so nothing pushed early is lost. */}
+        <Script id="google-tag-manager-init" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', '${GA_MEASUREMENT_ID}');`}
+gtag('js', new Date());`}
         </Script>
+        <Script src={`https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`} strategy="afterInteractive" />
         <NavigationProgress />
         <LoadingScreen />
         {children}
