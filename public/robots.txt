@@ -1,4 +1,4 @@
-# robots.txt for https://www.peplookup.com
+# robots.txt for https://peplookup.us
  
 User-agent: *
 Allow: /

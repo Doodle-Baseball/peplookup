@@ -102,7 +102,7 @@ async function readCapped(response: Response): Promise<Buffer> {
 
 // Some shops drop requests from an agent that names itself, others only answer one that does, so a refused
 // request is tried once more with the other. 404, 410 and the like are answers, not refusals, and are not retried.
-const USER_AGENTS = ['Mozilla/5.0 (compatible; PepLookupImageCopy/1.0; +https://peplookup.com)', 'Mozilla/5.0'];
+const USER_AGENTS = ['Mozilla/5.0 (compatible; PepLookupImageCopy/1.0; +https://peplookup.us)', 'Mozilla/5.0'];
 const isRefusal = (status: number) => status === 403 || status === 429 || status >= 500;
 
 async function requestWithAgents(url: URL): Promise<Response> {

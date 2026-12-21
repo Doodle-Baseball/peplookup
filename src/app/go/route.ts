@@ -7,7 +7,6 @@ import { getRedirectTarget } from '@/lib/seo';
 import { parseClickSource } from '@/lib/extension/schema';
 import { isLikelyBot, isPrefetchRequest } from '@/lib/extension/bots';
 import { recordAffiliateClick } from '@/lib/extension/store';
-import { gaClientIdFromCookie, sendAffiliateClickEvent } from '@/lib/extension/ga4';
 
 /**
  * Header equivalent of rel="nofollow": crawlers that reach /go directly must
@@ -111,8 +110,8 @@ function repeatClickCookie(supplierSlug: string): string {
  * and the site's shop links. Sends the visitor to the supplier's affiliate link
  * exactly as saved in the admin, so the referral stays ours, and counts the
  * click by source. Bots, prefetches and a repeat click within 10 minutes are
- * redirected without being counted. Logging and the GA4 event run after the
- * redirect is sent, so a slow or failed write never holds up the visitor.
+ * redirected without being counted. Logging runs after the redirect is sent,
+ * so a slow or failed write never holds up the visitor.
  */
 async function redirectToSupplier(request: NextRequest, slug: string, home: URL): Promise<NextResponse> {
   const supplier = await supplierForSlug(slug);
@@ -137,14 +136,11 @@ async function redirectToSupplier(request: NextRequest, slug: string, home: URL)
   if (!counted) return response;
 
   const source = parseClickSource(request.nextUrl.searchParams.get('src'));
-  const clientId = gaClientIdFromCookie(request.cookies.get('_ga')?.value);
   after(async () => {
-    const results = await Promise.allSettled([
-      recordAffiliateClick(supplier.slug, source),
-      sendAffiliateClickEvent({ clientId, supplierSlug: supplier.slug, source }),
-    ]);
-    for (const result of results) {
-      if (result.status === 'rejected') console.error('[go] click tracking failed:', result.reason);
+    try {
+      await recordAffiliateClick(supplier.slug, source);
+    } catch (error) {
+      console.error('[go] click tracking failed:', error);
     }
   });
 

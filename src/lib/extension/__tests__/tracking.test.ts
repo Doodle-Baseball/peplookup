@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { parseClickSource, uninstallFeedbackSchema } from '../schema';
-import { gaClientIdFromCookie } from '../ga4';
 import { isDesktopChrome } from '@/components/extension/extension-banner';
 
 describe('parseClickSource', () => {
@@ -12,18 +11,6 @@ describe('parseClickSource', () => {
   it('counts anything else as the website', () => {
     expect(parseClickSource(null)).toBe('website');
     expect(parseClickSource('newsletter')).toBe('website');
-  });
-});
-
-describe('gaClientIdFromCookie', () => {
-  it("reuses the visitor's GA client id", () => {
-    expect(gaClientIdFromCookie('GA1.1.1234567890.1700000000')).toBe('1234567890.1700000000');
-  });
-
-  it('makes a fresh id without a usable cookie', () => {
-    const id = gaClientIdFromCookie(undefined);
-    expect(id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(gaClientIdFromCookie('garbage')).not.toBe('garbage');
   });
 });
 

@@ -2,7 +2,7 @@ export const site = {
   name: 'PepLookup',
   /** Rendered as two tones in the wordmark. */
   nameParts: { lead: 'Pep', tail: 'Lookup' },
-domain: 'www.peplookup.com',
+domain: 'peplookup.us',
   /** Named as author and publisher in page metadata and structured data. */
   publisher: 'Peplookup',
   /** Free Skool community promoted at /community. */

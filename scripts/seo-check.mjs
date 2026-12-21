@@ -20,7 +20,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const LIVE_ORIGIN = 'https://www.peplookup.com';
+const LIVE_ORIGIN = 'https://peplookup.us';
 const CONCURRENCY = 6;
 const REQUEST_TIMEOUT_MS = 60_000;
 
@@ -28,7 +28,7 @@ const args = process.argv.slice(2);
 const urlFlag = args.indexOf('--url');
 const givenBase = urlFlag !== -1 ? args[urlFlag + 1] : null;
 const vercelEnv = process.env.VERCEL_ENV ?? null;
-// Production means the deploy that will serve www.peplookup.com; only it runs the noindex share checks.
+// Production means the deploy that will serve peplookup.us; only it runs the noindex share checks.
 const isProduction = vercelEnv === 'production' || args.includes('--production');
 
 if (!givenBase && !vercelEnv && process.env.SEO_CHECK !== '1') {

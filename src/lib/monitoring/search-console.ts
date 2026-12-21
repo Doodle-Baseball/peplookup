@@ -10,12 +10,12 @@ import type { DailySearchTotals } from '@/lib/monitoring/search-alerts';
  *                     Search Console property
  *   GSC_PRIVATE_KEY   its private key (the "-----BEGIN PRIVATE KEY-----" block;
  *                     literal "\n" sequences are accepted)
- *   GSC_SITE_URL      the property, default "https://www.peplookup.com/"
+ *   GSC_SITE_URL      the property, default "https://peplookup.us/"
  */
 
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
-const DEFAULT_SITE_URL = 'https://www.peplookup.com/';
+const DEFAULT_SITE_URL = 'https://peplookup.us/';
 
 export class SearchConsoleNotConfiguredError extends Error {
   constructor() {

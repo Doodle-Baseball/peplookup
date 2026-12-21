@@ -1,4 +1,4 @@
-# robots.txt for https://www.peplookup.com
+# robots.txt for https://peplookup.us
  
 User-agent: *
 Allow: /
@@ -17,4 +17,4 @@ Disallow: /api/
 Disallow: /suppliers/*pq=
 Disallow: /coas?
  
-Sitemap: https://www.peplookup.com/sitemap.xml
+Sitemap: https://peplookup.us/sitemap.xml

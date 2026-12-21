@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildPageGraph, graphTypes, ownedSchemaTypes, serializeGraph, type PageGraphInput } from '../graph';
 
-const SITE = 'https://www.peplookup.com';
+const SITE = 'https://peplookup.us';
 
 function page(path: string, over: Partial<PageGraphInput> = {}): PageGraphInput {
   return { path, title: 'Title', description: 'Description', heading: 'Heading', ...over };
