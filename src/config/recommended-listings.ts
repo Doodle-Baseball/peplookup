@@ -8,7 +8,7 @@
  */
 
 /** Pinned on every compound page; null turns the placement off everywhere. */
-export const DEFAULT_RECOMMENDED_SUPPLIER: string | null = 'amino-science';
+export const DEFAULT_RECOMMENDED_SUPPLIER: string | null = 'disguised-alpha';
 
 /** Per-compound exceptions: compound slug -> a different partner for that page. */
 export const RECOMMENDED_LISTINGS: Readonly<Record<string, string>> = {};
