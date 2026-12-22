@@ -9,6 +9,7 @@ import { highlightItems } from '@/components/layout/highlights-bar-items';
 import { buildPromotedSupplier } from '@/lib/promoted-supplier';
 import { PROMOTED_SUPPLIER } from '@/config/highlights-bar';
 import { HideOnPaths } from '@/components/layout/hide-on-paths';
+import { ChristmasEffects } from '@/components/holiday/christmas-effects';
 
 /** Pages that carry no supplier promotion at all, the top bar's featured partner and rating included. */
 const PATHS_WITHOUT_PROMOTION = ['/guide/what-is-peplookup'];
@@ -46,6 +47,8 @@ export default async function MarketingLayout({ children }: { children: React.Re
       <SiteFooter />
       {/* Custom head/body code from /admin/seo, per page. */}
       <SeoInjector injections={seoInjections} />
+      {/* Snow and a tree from 1 December to 6 January; renders nothing the rest of the year. */}
+      <ChristmasEffects />
     </>
   );
 }

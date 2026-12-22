@@ -907,3 +907,29 @@
   0%, 60% { transform: translateX(-120%) skewX(-20deg); }
   100% { transform: translateX(320%) skewX(-20deg); }
 }
+
+/* --- Christmas decorations (src/components/holiday) ----------------------- */
+
+/* The tree's gentle sway and the baubles' and star's twinkle. Transform and
+   opacity only, so they never cause layout work, and skipped entirely for
+   reduced-motion users: the tree simply stands still. */
+@media (prefers-reduced-motion: no-preference) {
+  .animate-christmas-sway {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: christmas-sway 5s ease-in-out infinite alternate;
+  }
+  .animate-christmas-twinkle {
+    animation: christmas-twinkle 1.8s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes christmas-sway {
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(1.5deg); }
+}
+
+@keyframes christmas-twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
