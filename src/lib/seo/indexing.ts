@@ -67,6 +67,15 @@ const INDEXABLE_PATHS: ReadonlySet<string> = new Set([
   '/supplier/amino-science',
   '/supplier/eon-peptides',
   '/supplier/disguised-alpha',
+  '/supplier/nura-peptide',
+  '/supplier/licensed-peptides',
+  '/supplier/void-research',
+  '/supplier/zc-labs',
+  '/supplier/synthesis-peptides',
+  '/supplier/aminovault',
+  '/supplier/elite-edge-biotech',
+  '/supplier/true-peptides',
+  '/supplier/pspeptides',
 ]);
 
 /** Takes every page outside {@link INDEXABLE_PATHS} out of search; the listed pages keep their own decision. */

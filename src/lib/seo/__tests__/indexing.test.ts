@@ -165,7 +165,20 @@ describe('applyIndexablePaths (only selected pages are indexed)', () => {
     expect(applyIndexablePaths('/', indexable).indexable).toBe(true);
   });
 
-  it.each(['/supplier/amino-science', '/supplier/eon-peptides', '/supplier/disguised-alpha'])(
+  it.each([
+    '/supplier/amino-science',
+    '/supplier/eon-peptides',
+    '/supplier/disguised-alpha',
+    '/supplier/nura-peptide',
+    '/supplier/licensed-peptides',
+    '/supplier/void-research',
+    '/supplier/zc-labs',
+    '/supplier/synthesis-peptides',
+    '/supplier/aminovault',
+    '/supplier/elite-edge-biotech',
+    '/supplier/true-peptides',
+    '/supplier/pspeptides',
+  ])(
     'keeps %s indexable',
     (path) => {
       expect(applyIndexablePaths(path, indexable).indexable).toBe(true);
