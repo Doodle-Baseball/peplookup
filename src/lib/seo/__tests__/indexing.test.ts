@@ -178,6 +178,14 @@ describe('applyIndexablePaths (only selected pages are indexed)', () => {
     '/supplier/elite-edge-biotech',
     '/supplier/true-peptides',
     '/supplier/pspeptides',
+    '/supplier/puratek-peptides',
+    '/supplier/ares-research-lab',
+    '/supplier/blank-peptides',
+    '/supplier/kylo-peptides',
+    '/supplier/peptide-maxxing',
+    '/supplier/american-peptides',
+    '/supplier/simms-research',
+    '/supplier/alpha-peptides',
   ])(
     'keeps %s indexable',
     (path) => {
