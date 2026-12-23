@@ -76,6 +76,14 @@ const INDEXABLE_PATHS: ReadonlySet<string> = new Set([
   '/supplier/elite-edge-biotech',
   '/supplier/true-peptides',
   '/supplier/pspeptides',
+  '/supplier/puratek-peptides',
+  '/supplier/ares-research-lab',
+  '/supplier/blank-peptides',
+  '/supplier/kylo-peptides',
+  '/supplier/peptide-maxxing',
+  '/supplier/american-peptides',
+  '/supplier/simms-research',
+  '/supplier/alpha-peptides',
 ]);
 
 /** Takes every page outside {@link INDEXABLE_PATHS} out of search; the listed pages keep their own decision. */

@@ -55,9 +55,13 @@ const nextConfig = {
     // its own the first header never reaches the CDN and every visit ran the
     // server. Vercel's CDN reads Vercel-CDN-Cache-Control instead, which Next
     // leaves alone and Vercel strips before the response reaches the browser.
+    // A page is fresh for 5 minutes; after that the CDN keeps answering from its
+    // copy for up to a day while it re-renders in the background. With only 10
+    // minutes of that, most pages had no visitor inside the window, so nearly
+    // every visit waited 0.8-2s for a full server render instead of ~0.3s.
     const sharedPageCache = [
-      { key: 'Cache-Control', value: 'public, s-maxage=300, stale-while-revalidate=600' },
-      { key: 'Vercel-CDN-Cache-Control', value: 's-maxage=300, stale-while-revalidate=600' },
+      { key: 'Cache-Control', value: 'public, s-maxage=300, stale-while-revalidate=86400' },
+      { key: 'Vercel-CDN-Cache-Control', value: 's-maxage=300, stale-while-revalidate=86400' },
     ];
     // Files served straight from /public are revalidated on every request by default; these change rarely.
     const staticAssetCache = [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }];
