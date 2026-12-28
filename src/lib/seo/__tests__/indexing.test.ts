@@ -186,6 +186,10 @@ describe('applyIndexablePaths (only selected pages are indexed)', () => {
     '/supplier/american-peptides',
     '/supplier/simms-research',
     '/supplier/alpha-peptides',
+    '/supplier/refined-biolabs',
+    '/supplier/ignite-peptides',
+    '/supplier/hlx-labs',
+    '/supplier/la-peptides',
   ])(
     'keeps %s indexable',
     (path) => {

@@ -9,9 +9,9 @@ import { buildSupplierSpotlight } from '@/lib/supplier-spotlight';
 
 /**
  * The blocks that used to sit on every public page, now rendered only by the
- * pages that own them (B5): the directory on / and /supplier, the community
- * promo on /supplier alone (the site owner took it off the home page), the
- * featured partner and the spotlight popup on / alone.
+ * pages that own them (B5): the directory on / and /supplier, and the
+ * featured partner and the spotlight popup on / alone. The site owner took the
+ * community promo off both / and /supplier, so no page shows it now.
  * Rendered by the page rather than switched by path in the layout, so other
  * pages don't carry them in their HTML or their RSC payload either.
  */

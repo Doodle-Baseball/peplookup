@@ -84,6 +84,10 @@ const INDEXABLE_PATHS: ReadonlySet<string> = new Set([
   '/supplier/american-peptides',
   '/supplier/simms-research',
   '/supplier/alpha-peptides',
+  '/supplier/refined-biolabs',
+  '/supplier/ignite-peptides',
+  '/supplier/hlx-labs',
+  '/supplier/la-peptides',
 ]);
 
 /** Takes every page outside {@link INDEXABLE_PATHS} out of search; the listed pages keep their own decision. */
