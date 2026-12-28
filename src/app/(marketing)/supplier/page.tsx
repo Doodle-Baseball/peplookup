@@ -232,7 +232,7 @@ export default async function SuppliersPage({
         <PageFaqSection path="/supplier" />
       </section>
 
-      <SitewideBlocks featuredPartner={false} communityPromo={true} />
+      <SitewideBlocks featuredPartner={false} communityPromo={false} />
     </>
   );
 }
